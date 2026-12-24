@@ -15,6 +15,7 @@ const csv = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
 
 export default function AuditPage({ organizationId }) {
   const [entries, setEntries] = useState([]);
+  const [actorNames, setActorNames] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -37,7 +38,15 @@ export default function AuditPage({ organizationId }) {
     }
     const { data, error: queryError } = await request;
     if (queryError) setError("No se pudo consultar la bitácora: " + queryError.message);
-    setEntries(data || []);
+    const rows = data || [];
+    setEntries(rows);
+    const actorIds = [...new Set(rows.map(row => row.actor_user_id).filter(Boolean))];
+    if (actorIds.length) {
+      const { data: profiles } = await supabase.from("profiles").select("id,full_name").in("id", actorIds);
+      setActorNames(Object.fromEntries((profiles || []).filter(profile => profile.full_name).map(profile => [profile.id, profile.full_name])));
+    } else {
+      setActorNames({});
+    }
     setUpdated(new Date());
     setLoading(false);
   }, [organizationId, period]);
@@ -50,14 +59,14 @@ export default function AuditPage({ organizationId }) {
       if (action !== "all" && row.action !== action) return false;
       if (!term) return true;
       const fields = Array.isArray(row.details?.changed_fields) ? row.details.changed_fields.join(" ") : "";
-      return [row.actor_user_id, row.entity_id, row.entity_type, row.action, fields].some(x => String(x || "").toLowerCase().includes(term));
+      return [actorNames[row.actor_user_id], row.actor_user_id, row.entity_id, row.entity_type, row.action, fields].some(x => String(x || "").toLowerCase().includes(term));
     });
-  }, [entries, action, search]);
+  }, [entries, actorNames, action, search]);
 
   const exportCsv = () => {
     const rows = [
-      ["Fecha", "Usuario (ID)", "Acción", "Módulo", "Registro", "Campos modificados"],
-      ...filtered.map(row => [dateTime(row.created_at), row.actor_user_id || "Sistema", ACTIONS[row.action] || row.action,
+      ["Fecha", "Usuario", "ID de usuario", "Acción", "Módulo", "Registro", "Campos modificados"],
+      ...filtered.map(row => [dateTime(row.created_at), actorNames[row.actor_user_id] || (row.actor_user_id ? "Usuario sin nombre visible" : "Sistema"), row.actor_user_id || "", ACTIONS[row.action] || row.action,
         ENTITIES[row.entity_type] || row.entity_type, row.entity_id || "", (row.details?.changed_fields || []).join(", ")])
     ];
     const blob = new Blob(["\uFEFF" + rows.map(row => row.map(csv).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8;" });
@@ -92,7 +101,7 @@ export default function AuditPage({ organizationId }) {
         <thead><tr><th>FECHA Y HORA</th><th>USUARIO</th><th>ACCIÓN</th><th>MÓDULO</th><th>REGISTRO</th><th>CAMPOS AFECTADOS</th></tr></thead>
         <tbody>{filtered.map(row => <tr key={row.id}>
           <td>{dateTime(row.created_at)}</td>
-          <td><span className="audit-actor">{row.actor_user_id ? row.actor_user_id.slice(0, 8) + "…" : "Sistema"}</span></td>
+          <td><span className="audit-actor">{row.actor_user_id ? (actorNames[row.actor_user_id] || "Usuario sin nombre visible") : "Sistema"}</span></td>
           <td><span className={"audit-action audit-" + row.action}>{ACTIONS[row.action] || row.action}</span></td>
           <td>{ENTITIES[row.entity_type] || row.entity_type}</td>
           <td><span className="audit-id">{row.entity_id ? row.entity_id.slice(0, 8) + "…" : "—"}</span></td>
