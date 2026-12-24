@@ -81,7 +81,7 @@ export default function App({ organization, session }) {
     return () => { active = false; };
   }, [session?.user?.id, session?.user?.email, organization?.role]);
   const registeredName = registeredUser?.name || session?.user?.user_metadata?.full_name || session?.user?.user_metadata?.name || session?.user?.email?.split("@")[0] || "Usuario";
-  const registeredInitials = registeredName.split(/\\s+/).filter(Boolean).slice(0,2).map(part => part[0]?.toUpperCase()).join("") || "U";
+  const registeredInitials = registeredName.split(/\s+/).filter(Boolean).slice(0,2).map(part => part[0]?.toUpperCase()).join("") || "U";
   const roleLabels = { owner: "Propietario", manager: "Gerente", analyst: "Analista", employee: "Colaborador" };
   const dashboard = active === "Panel principal";
   return <div className="app-shell">
