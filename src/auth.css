@@ -10,3 +10,52 @@
 .insurance-session-signout:hover{background:#24445a!important;border-color:#70d8c8!important}
 .insurance-session-signout:disabled{opacity:.55;cursor:wait}
 @media(max-width:600px){.insurance-session-bar{padding:6px 10px;flex-wrap:wrap}.insurance-session-account{margin-left:auto}.insurance-session-account>b{max-width:45vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.insurance-session-signout{min-height:34px}}
+
+
+/* PRI Insurance login — visual system aligned with PRI Retail */
+.insurance-login-layout{min-height:100vh;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(410px,.88fr);align-items:stretch;gap:clamp(35px,6vw,100px);padding:clamp(28px,5vw,76px) clamp(28px,7vw,110px);background:radial-gradient(ellipse at 16% 15%,#142b3b 0%,#07111f 52%,#07111f 100%);font-family:Inter,Manrope,system-ui,sans-serif}
+.insurance-login-showcase{min-width:0;max-width:760px;display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.insurance-login-brand{display:flex;align-items:center;gap:12px;color:#eef5fb}
+.insurance-login-brand-mark{font-size:27px;line-height:1;font-weight:900;letter-spacing:-2px;color:#f4f8fc}
+.insurance-login-brand-mark span,.insurance-login-card-mark span{color:#2dd4bf}
+.insurance-login-brand>span:last-child{display:grid;gap:2px;letter-spacing:2px;font-size:9px}
+.insurance-login-brand>span:last-child b{font-size:10px}
+.insurance-login-brand>span:last-child small{color:#8da2b8;font-size:9px}
+.insurance-login-copy{max-width:620px;margin:30px 0 22px}
+.insurance-login-eyebrow{color:#2dd4bf;font-size:10px;font-weight:800;letter-spacing:1.8px;margin:0 0 19px}
+.insurance-login-copy h1{font-size:clamp(38px,4.2vw,62px);line-height:1.08;letter-spacing:-2.6px;color:#f4f7fb;margin:0 0 20px;font-weight:800}
+.insurance-login-copy h1 em{font-style:normal;color:#2dd4bf}
+.insurance-login-copy>p:last-child{max-width:510px;color:#9aabc0;font-size:14px;line-height:1.9;margin:0}
+.insurance-login-preview{max-width:620px;padding:20px 22px;border:1px solid #24394e;border-radius:13px;background:linear-gradient(145deg,#101e30ed,#0a1726ed);box-shadow:0 24px 70px #0003}
+.insurance-preview-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:15px;border-bottom:1px solid #24364a}
+.insurance-preview-top>span{display:flex;align-items:center;gap:8px;color:#dce7f2;font-size:9px;font-weight:800;letter-spacing:1.1px}
+.insurance-preview-top i{width:7px;height:7px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 10px #2dd4bf88}
+.insurance-preview-top small{font-size:8px;color:#71869d;letter-spacing:1px}
+.insurance-preview-heading{display:grid;gap:5px;padding:17px 0 14px}
+.insurance-preview-heading b{font-size:14px;color:#e7eef6}
+.insurance-preview-heading small{font-size:10px;color:#8296ac}
+.insurance-preview-modules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.insurance-preview-modules>div{min-width:0;display:grid;gap:6px;padding:12px 9px;border:1px solid #263b50;border-radius:8px;background:#0c1929}
+.insurance-preview-modules>div>span{font-size:17px;color:#2dd4bf}
+.insurance-preview-modules b{font-size:10px;color:#dce7f2}
+.insurance-preview-modules small{font-size:8px;line-height:1.4;color:#758aa1}
+.insurance-login-bottom{display:flex;justify-content:space-between;gap:14px;align-items:center;color:#71849a;font-size:8px;letter-spacing:1px}
+.insurance-login-bottom i{display:inline-block;width:3px;height:3px;border-radius:50%;background:#2dd4bf;margin:0 6px 2px}
+.insurance-login-bottom>small{color:#4f657d;font-size:8px;white-space:nowrap}
+.insurance-login-panel{display:grid;place-items:center;min-width:0}
+.insurance-login-panel .insurance-auth-card{width:min(100%,430px);box-sizing:border-box;padding:clamp(27px,3.3vw,42px);border:1px solid #24394e;border-radius:14px;background:linear-gradient(155deg,#101e30f5,#0a1726f7);box-shadow:0 28px 90px #0005}
+.insurance-login-card-mark{font-size:24px;font-weight:900;letter-spacing:-1.8px;color:#f3f7fb;margin-bottom:27px}
+.insurance-login-panel .insurance-kicker{font-size:9px;letter-spacing:1.6px;color:#2dd4bf;margin:0 0 12px}
+.insurance-login-panel .insurance-auth-card h2{font-size:27px;line-height:1.2;letter-spacing:-.7px;margin:0 0 9px;color:#f4f7fb}
+.insurance-login-panel .insurance-auth-subtitle{font-size:12px;line-height:1.7;color:#8fa2b8;margin:0}
+.insurance-login-panel .insurance-auth-form{gap:15px;margin-top:25px}
+.insurance-login-panel .insurance-auth-form label{gap:7px;color:#aab9ca;font-size:11px}
+.insurance-login-panel .insurance-auth-form input{height:46px;border-radius:7px;background:#091726;border-color:#2b4056;padding:0 13px;font-size:12px}
+.insurance-login-panel .insurance-auth-submit{height:46px;border-radius:7px;background:#14b8a6;color:#06201f;font-size:11px;font-weight:800;letter-spacing:.2px;margin-top:3px}
+.insurance-login-panel .insurance-auth-submit:hover:not(:disabled){background:#2dd4bf}
+.insurance-login-panel .insurance-auth-switch{font-size:11px;margin-top:18px;color:#54cbbd}
+.insurance-login-secure{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:26px;padding-top:17px;border-top:1px solid #22364a;color:#71869d;font-size:10px}
+.insurance-login-secure span{color:#2dd4bf;font-size:13px}
+@media(max-width:1000px){.insurance-login-layout{grid-template-columns:minmax(0,1fr) minmax(360px,.9fr);gap:28px;padding:35px}.insurance-login-copy h1{font-size:43px}.insurance-login-preview{padding:15px}.insurance-preview-modules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.insurance-login-layout{grid-template-columns:1fr;gap:30px;padding:25px 17px 30px}.insurance-login-showcase{gap:22px}.insurance-login-copy{margin:12px 0 0}.insurance-login-copy h1{font-size:39px;letter-spacing:-1.6px}.insurance-login-copy>p:last-child{font-size:12px}.insurance-login-preview{display:none}.insurance-login-bottom{flex-wrap:wrap;line-height:1.8}.insurance-login-bottom>small{display:none}.insurance-login-panel{width:100%}.insurance-login-panel .insurance-auth-card{max-width:500px;padding:27px 22px}.insurance-login-card-mark{margin-bottom:20px}}
+@media(max-height:760px) and (min-width:761px){.insurance-login-layout{padding-top:24px;padding-bottom:24px;gap:30px}.insurance-login-copy{margin:12px 0}.insurance-login-copy h1{font-size:clamp(34px,3.5vw,48px)}.insurance-login-preview{padding:13px 16px}.insurance-login-bottom{font-size:7px}}
