@@ -33,8 +33,15 @@ export default function PriAIPage({ organizationId }) {
         headers: { "content-type": "application/json", Authorization: "Bearer " + token },
         body: JSON.stringify({ organizationId, question, history: prior })
       });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "No se pudo completar la consulta.");
+      const responseText = await response.text();
+      let result = {};
+      try { result = responseText ? JSON.parse(responseText) : {}; } catch { result = {}; }
+      if (!response.ok) {
+        const detail = result.error || result.message || result.errors?.[0]?.message;
+        const safeDetail = typeof detail === "string" ? detail.slice(0, 280) : "";
+        throw new Error(safeDetail || `El servidor respondió con error HTTP ${response.status}. Revisa los registros de Pages Functions.`);
+      }
+      if (!result.reply) throw new Error("El servidor respondió, pero no devolvió una respuesta de PRI AI. Revisa los registros de Pages Functions.");
       setMessages(current => [...current, { role: "assistant", content: result.reply }]);
       setLastMeta({ model: result.model, sources: result.sources || [], scope: result.scope || "Solo lectura" });
     } catch (err) {
