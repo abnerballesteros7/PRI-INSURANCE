@@ -19,7 +19,7 @@ export default function ApplicationsPage({organizationId,userId,role}) {
  const [form,setForm]=useState(EMPTY),[decision,setDecision]=useState({status:"under_review",decision_notes:""});
  const canManage=["owner","manager","employee"].includes(role);
  const load=useCallback(async()=>{
-  if(!organizationId)return;setLoading(true);setError("");
+  if(!organizationId){setLoading(false);return;}setLoading(true);setError("");
   const [a,p,h]=await Promise.all([
    supabase.from("insurance_applications").select("id,organization_id,request_number,product_id,policyholder_id,applicant_name,applicant_identification,applicant_email,applicant_phone,requested_start_date,requested_coverage,insured_value,estimated_premium,currency_code,status,notes,decision_notes,created_at,reviewed_at").eq("organization_id",organizationId).order("created_at",{ascending:false}),
    supabase.from("insurance_products").select("id,code,name,line_of_business,status").eq("organization_id",organizationId).order("name"),
