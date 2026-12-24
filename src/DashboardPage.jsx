@@ -61,7 +61,7 @@ export default function DashboardPage({organizationId,onNavigate}) {
  const dateLabel=v=>v?new Date(v+"T12:00:00").toLocaleDateString("es-PA"):"—";
  return <>
   {error&&<div className="policies-error"><AlertTriangle size={16}/>{error}</div>}
-  <div className="demo-banner"><div className="demo-banner-icon"><Activity size={16}/></div><span><b>Panel conectado a datos reales</b> · Indicadores calculados con los registros de esta organización.</span><button type="button" onClick={() => void load()} disabled={loading}><RefreshCw size={14}/> Actualizar</button></div>
+  <div className="demo-banner"><div className="demo-banner-icon"><Activity size={16}/></div><span><b>Panel conectado a datos reales</b> · Indicadores calculados con los registros de esta organización.</span><button type="button" onClick={() => void load()} disabled={loading}><RefreshCw size={14} className={loading ? "spin" : ""}/> Actualizar</button></div>
   {loading?<section className="module-placeholder"><div className="placeholder-icon"><RefreshCw size={22}/></div><h2>Cargando indicadores</h2><p>Consultando pólizas, siniestros y productos de la organización.</p></section>:<>
    <section className="metrics-grid">
     <Metric label="Pólizas activas" value={activePolicies.length.toLocaleString("es-PA")} note={policies.length+" pólizas registradas en total"} icon={ShieldCheck} color="#55C5B4"/>
