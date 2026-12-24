@@ -94,7 +94,7 @@ export default function App({ organization, session }) {
       {notifications && <div className="notification-pop"><b>Notificaciones</b><p>No tienes notificaciones nuevas.</p></div>}
       <div className="content">
         <div className="welcome-row">
-          <div><div className="eyebrow"><span className="live-dot"/> CENTRO DE CONTROL</div><h1>{dashboard ? "Panel principal" : active}</h1><p>{dashboard ? "Visión general del rendimiento y las operaciones de tu aseguradora." : active === "Pólizas" ? "Gestión operativa de pólizas, productos y asegurados de tu organización." : `Vista de ${active.toLowerCase()} · módulo en preparación.`}</p></div>
+          <div><div className="eyebrow"><span className="live-dot"/> CENTRO DE CONTROL</div><h1>{dashboard ? "Panel principal" : active}</h1><p>{dashboard ? "Visión general del rendimiento y las operaciones de tu aseguradora." : active === "Pólizas" ? "Gestión operativa de pólizas, productos y asegurados de tu organización." : active === "Siniestros" ? "Registro, evaluación y seguimiento de siniestros de tu organización." : `Vista de ${active.toLowerCase()} · módulo en preparación.`}</p></div>
           <div className="welcome-actions"><button className="date-button"><CalendarDays size={16}/> 23 dic, 2026 <ChevronDown size={14}/></button><button className="primary-button" onClick={()=>setActive("Reportes")}><FileBarChart2 size={16}/> Generar reporte</button></div>
         </div>
         {active === "Pólizas" ? <PoliciesPage organizationId={organization?.id} userId={session?.user?.id} /> : active === "Siniestros" ? <ClaimsPage organizationId={organization?.id} userId={session?.user?.id} /> : !dashboard ? <section className="module-placeholder">
