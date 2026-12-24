@@ -53,7 +53,7 @@ export default function PoliciesPage({ organizationId, userId }) {
   const activeCount=policies.filter(p=>p.status==="active").length;
   const premiumTotal=policies.filter(p=>p.status==="active").reduce((sum,p)=>sum+Number(p.premium_amount||0),0);
 
-  function openNew(){setEditing(null);setForm({policy_number:"",product_id:products[0]?.id||"",policyholder_id:holders[0]?.id||"",status:"draft",start_date:"",end_date:"",issue_date:new Date().toISOString().slice(0,10),currency_code:"USD",premium_amount:"0",insured_value:"0",payment_frequency:"annual",notes:""});setModal("policy");setError("");setNotice("");}
+  function openNew(){setEditing(null);setForm({policy_number:"",product_id:products[0]?.id||"",policyholder_id:holders[0]?.id||"",status:"draft",start_date:"",end_date:"",issue_date:localDateInput(),currency_code:"USD",premium_amount:"0",insured_value:"0",payment_frequency:"annual",notes:""});setModal("policy");setError("");setNotice("");}
   function openEdit(p){setEditing(p);setForm({policy_number:p.policy_number,product_id:p.product_id,policyholder_id:p.policyholder_id,status:p.status,start_date:p.start_date||"",end_date:p.end_date||"",issue_date:p.issue_date||"",currency_code:p.currency_code||"USD",premium_amount:String(p.premium_amount||0),insured_value:String(p.insured_value||0),payment_frequency:p.payment_frequency||"annual",notes:p.notes||""});setModal("policy");setError("");}
   async function savePolicy(e){
     e.preventDefault();setBusy(true);setError("");setNotice("");
