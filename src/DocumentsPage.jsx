@@ -25,9 +25,6 @@ export default function DocumentsPage({ organizationId, userId, role }) {
   const [linkType, setLinkType] = useState("claim");
   const [linkId, setLinkId] = useState("");
   const [links, setLinks] = useState({ claim: [], policy: [], policyholder: [] });
-  const [linkType, setLinkType] = useState("claim");
-  const [linkId, setLinkId] = useState("");
-  const [links, setLinks] = useState({ claim: [], policy: [], policyholder: [] });
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
