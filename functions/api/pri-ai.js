@@ -28,7 +28,7 @@ const sumByCurrency = (rows, field) => rows.reduce((acc, row) => {
 }, {});
 
 function summarize(rows) {
-  const [policies, claims, applications, assets, risks] = rows;
+  const [policies, claims, applications, assets, risks, receivables, payments] = rows;
   return {
     policies: {
       records: policies.length,
@@ -155,7 +155,7 @@ export async function onRequestPost({ request, env }) {
       }));
       return json({ error: "Workers AI respondió sin texto utilizable. Reintenta en unos segundos." }, 502);
     }
-    return json({ reply: reply.trim(), model: MODEL, sources: ["Pólizas", "Siniestros", "Solicitudes", "Riesgos y activos"], scope: "Organización activa · solo lectura" });
+    return json({ reply: reply.trim(), model: MODEL, sources: ["Pólizas", "Siniestros", "Solicitudes", "Riesgos y activos", "Cobros y pagos"], scope: "Organización activa · solo lectura" });
   } catch (error) {
     console.error("PRI_AI_FUNCTION_ERROR", error?.name || "Error", error?.message || "unknown");
     return json({ error: "PRI AI no pudo completar la consulta. Revisa los registros de Pages Functions con el identificador PRI_AI_FUNCTION_ERROR." }, 500);
