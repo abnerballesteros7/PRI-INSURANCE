@@ -22,6 +22,9 @@ export default function DocumentsPage({ organizationId, userId, role }) {
   const [rows, setRows] = useState([]);
   const [file, setFile] = useState(null);
   const [type, setType] = useState("other");
+  const [linkType, setLinkType] = useState("claim");
+  const [linkId, setLinkId] = useState("");
+  const [links, setLinks] = useState({ claim: [], policy: [], policyholder: [] });
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -43,7 +46,7 @@ export default function DocumentsPage({ organizationId, userId, role }) {
   useEffect(() => { load(); }, [organizationId]);
 
   async function upload() {
-    if (!file || !organizationId || !userId) return;
+    if (!file || !organizationId || !userId || !linkId) { setError("Selecciona el expediente al que pertenece el documento."); return; }
     if (file.size > MAX_BYTES) { setError("El archivo supera el límite de 20 MB."); return; }
     setBusy(true); setError(""); setNotice("");
     const path = organizationId + "/" + type + "/" + crypto.randomUUID() + "-" + safeName(file.name);
