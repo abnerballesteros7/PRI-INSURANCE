@@ -17,7 +17,7 @@ import {
   Building2, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, CircleHelp,
   ClipboardList, Clock3, FileBarChart2, FileText, LayoutDashboard, LifeBuoy,
   Menu, MoreHorizontal, Package, Search, Shield, ShieldCheck, Sparkles, Users, Wallet,
-  X, Zap
+  X, Zap, LogOut
 } from "lucide-react";
 import {
   Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -69,6 +69,7 @@ export default function App({ organization, session }) {
   const [query, setQuery] = useState("");
   const [period, setPeriod] = useState("Últimos 6 meses");
   const [notifications, setNotifications] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [registeredUser, setRegisteredUser] = useState(null);
   const [panamaClock, setPanamaClock] = useState(Date.now());
   useEffect(() => { const timer = window.setInterval(() => setPanamaClock(Date.now()), 60000); return () => window.clearInterval(timer); }, []);
@@ -92,6 +93,10 @@ export default function App({ organization, session }) {
   const registeredInitials = registeredName.split(/\s+/).filter(Boolean).slice(0,2).map(part => part[0]?.toUpperCase()).join("") || "U";
   const roleLabels = { owner: "Propietario", manager: "Gerente", analyst: "Analista", employee: "Colaborador" };
   const dashboard = active === "Panel principal";
+  const handleSignOut = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) window.alert(`No se pudo cerrar la sesión: ${error.message}`);
+  };
   return <div className="app-shell">
     <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
       <div className="brand">
@@ -110,7 +115,7 @@ export default function App({ organization, session }) {
       </nav>
       <div className="sidebar-bottom">
         <button className="nav-item"><CircleHelp size={17}/><span>Centro de ayuda</span></button>
-        <div className="user-card"><div className="avatar">{registeredInitials}</div><div><b>{registeredName}</b><small>{roleLabels[registeredUser?.role || organization?.role] || "Miembro"}</small></div><MoreHorizontal size={18}/></div>
+        <div className="user-card"><div className="avatar">{registeredInitials}</div><div className="user-identity"><b>{registeredName}</b><small>{roleLabels[registeredUser?.role || organization?.role] || "Miembro"}</small></div><button className="user-menu-trigger" type="button" aria-label="Abrir menú de usuario" aria-expanded={userMenuOpen} onClick={() => setUserMenuOpen(open => !open)}><MoreHorizontal size={19}/></button>{userMenuOpen && <div className="user-menu"><div className="user-menu-heading">{registeredName}<small>{registeredUser?.email || session?.user?.email || ""}</small></div><button type="button" className="user-menu-signout" onClick={handleSignOut}><LogOut size={16}/> Cerrar sesión</button></div>}</div>
       </div>
     </aside>
     {sidebarOpen && <button className="scrim" onClick={() => setSidebarOpen(false)} aria-label="Cerrar menú"/>}
