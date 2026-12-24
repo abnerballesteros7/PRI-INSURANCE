@@ -25,6 +25,9 @@ export default function DocumentsPage({ organizationId, userId, role }) {
   const [linkType, setLinkType] = useState("claim");
   const [linkId, setLinkId] = useState("");
   const [links, setLinks] = useState({ claim: [], policy: [], policyholder: [] });
+  const [linkType, setLinkType] = useState("claim");
+  const [linkId, setLinkId] = useState("");
+  const [links, setLinks] = useState({ claim: [], policy: [], policyholder: [] });
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -41,6 +44,12 @@ export default function DocumentsPage({ organizationId, userId, role }) {
       .eq("organization_id", organizationId).order("created_at", { ascending: false });
     if (e) setError(e.message);
     else setRows(data || []);
+    const [claims, policies, holders] = await Promise.all([
+      supabase.from("claims").select("id,claim_number").eq("organization_id", organizationId).order("created_at", { ascending: false }),
+      supabase.from("policies").select("id,policy_number").eq("organization_id", organizationId).order("created_at", { ascending: false }),
+      supabase.from("policyholders").select("id,first_name,last_name,legal_name,identification_number").eq("organization_id", organizationId).order("created_at", { ascending: false })
+    ]);
+    setLinks({ claim: claims.data || [], policy: policies.data || [], policyholder: holders.data || [] });
     setLoading(false);
   }
   useEffect(() => { load(); }, [organizationId]);
@@ -57,7 +66,7 @@ export default function DocumentsPage({ organizationId, userId, role }) {
     const { error: insertError } = await supabase.from("documents").insert({
       organization_id: organizationId, storage_bucket: "insurance-private", storage_path: path,
       file_name: file.name, mime_type: file.type || null, file_size_bytes: file.size,
-      document_type: type, uploaded_by: userId
+      document_type: type, uploaded_by: userId, [linkType + "_id"]: linkId
     });
     if (insertError) {
       await supabase.storage.from("insurance-private").remove([path]);
@@ -93,6 +102,8 @@ export default function DocumentsPage({ organizationId, userId, role }) {
     {canUpload && <div className="documents-upload">
       <div className="documents-upload-title"><div><b>Cargar documento</b><small>PDF, JPG, PNG, WEBP, DOCX o XLSX · máximo 20 MB</small></div><Upload size={20}/></div>
       <div className="documents-upload-controls">
+        <select value={linkType} onChange={e=>{setLinkType(e.target.value);setLinkId("");}}><option value="claim">Vincular a siniestro</option><option value="policy">Vincular a póliza</option><option value="policyholder">Vincular a asegurado</option></select>
+        <select value={linkId} onChange={e=>setLinkId(e.target.value)}><option value="">Seleccionar expediente...</option>{links[linkType].map(item=><option key={item.id} value={item.id}>{linkType === "claim" ? item.claim_number : linkType === "policy" ? item.policy_number : (item.legal_name || [item.first_name,item.last_name].filter(Boolean).join(" ") || item.identification_number)}</option>)}</select>
         <label className="documents-file"><input ref={inputRef} type="file" accept={ACCEPT} onChange={e=>setFile(e.target.files?.[0] || null)}/><FileText size={17}/><span>{file ? file.name : "Seleccionar archivo"}</span></label>
         <select value={type} onChange={e=>setType(e.target.value)}>{TYPES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>
         <button className="policies-primary" disabled={!file || busy} onClick={upload}>{busy ? "Procesando..." : <><Upload size={15}/> Cargar archivo</>}</button>
