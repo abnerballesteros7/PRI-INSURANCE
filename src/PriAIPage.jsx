@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowUp, BrainCircuit, CheckCircle2, Clock3, LockKeyhole, MessageSquare, RotateCcw, Sparkles, UserRound } from "lucide-react";
 import { supabase } from "./lib/supabase.js";
+import { getPriCoreContext } from "./core/pri-core.js";
 
 
 function renderInline(text) {
@@ -78,7 +79,7 @@ export default function PriAIPage({ organizationId }) {
       const response = await fetch("/api/pri-ai", {
         method: "POST",
         headers: { "content-type": "application/json", Authorization: "Bearer " + token },
-        body: JSON.stringify({ organizationId, question, history: prior })
+        body: JSON.stringify({ organizationId, question, history: prior, coreContext: getPriCoreContext() })
       });
       const responseText = await response.text();
       let result = {};
