@@ -179,20 +179,48 @@ export default function AuthGate() {
 
   if (loading) return <div className="insurance-auth-page"><div className="insurance-auth-card"><div className="insurance-spinner"/><p>Preparando tu espacio seguro…</p></div></div>;
 
-  if (!session) return <div className="insurance-auth-page"><div className="insurance-auth-card">
-    <div className="insurance-brand-mark">✦</div><p className="insurance-kicker">PRI INSURANCE · INTELLIGENCE PLATFORM</p>
-    <h1>{mode === "signin" ? "Bienvenido de nuevo" : "Crea tu cuenta"}</h1>
-    <p className="insurance-auth-subtitle">Accede al entorno seguro de operaciones de tu aseguradora.</p>
-    <form className="insurance-auth-form" onSubmit={submitAuth}>
-      {mode === "signup" && <label>Nombre completo<input value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name" required/></label>}
-      <label>Correo electrónico<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" required/></label>
-      <label>Contraseña<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={8} required/></label>
-      <SecurityVerification key={captchaResetKey} siteKey={turnstileSiteKey} onToken={setCaptchaToken} resetKey={captchaResetKey}/>
-      <button className="insurance-auth-submit" disabled={busy || (Boolean(turnstileSiteKey) && !captchaToken)}>{busy ? "Procesando…" : mode === "signin" ? "Acceso a la plataforma" : "Crear cuenta"}</button>
-    </form>
-    {message && <p className="insurance-auth-message" role="status">{message}</p>}
-    <button className="insurance-auth-switch" onClick={()=>{setMode(mode === "signin" ? "signup" : "signin");setMessage("");}}>{mode === "signin" ? "¿Primera vez? Crear una cuenta" : "Ya tengo una cuenta · Iniciar sesión"}</button>
-  </div></div>;
+  if (!session) return <div className="insurance-auth-page insurance-login-layout">
+    <section className="insurance-login-showcase">
+      <div className="insurance-login-brand">
+        <span className="insurance-login-brand-mark">PRI<span>·</span></span>
+        <span><b>PANAMA</b><small>INSURANCE</small></span>
+      </div>
+      <div className="insurance-login-copy">
+        <p className="insurance-login-eyebrow">INTELIGENCIA PARA EL SECTOR ASEGURADOR</p>
+        <h1>Tu aseguradora.<br/><em>Una visión más clara.</em></h1>
+        <p>Centraliza tu operación, administra tu cartera y transforma los datos de tu aseguradora en decisiones estratégicas.</p>
+      </div>
+      <div className="insurance-login-preview">
+        <div className="insurance-preview-top"><span><i/> PRI WORKSPACE</span><small>CENTRO DE OPERACIONES</small></div>
+        <div className="insurance-preview-heading"><b>Tu operación, conectada.</b><small>Un solo entorno para gestionar tu aseguradora.</small></div>
+        <div className="insurance-preview-modules">
+          <div><span>▤</span><b>Pólizas</b><small>Gestión de cartera</small></div>
+          <div><span>◇</span><b>Siniestros</b><small>Control de reclamaciones</small></div>
+          <div><span>▦</span><b>Asegurados</b><small>Relaciones y clientes</small></div>
+          <div><span>✧</span><b>PRI Intelligence</b><small>Inteligencia aseguradora</small></div>
+        </div>
+      </div>
+      <div className="insurance-login-bottom"><span>CONTROL ASEGURADOR <i/> DATOS PROTEGIDOS <i/> DECISIONES INFORMADAS</span><small>PRI INSURANCE · PLATAFORMA EMPRESARIAL</small></div>
+    </section>
+    <section className="insurance-login-panel">
+      <div className="insurance-auth-card">
+        <div className="insurance-login-card-mark">PRI<span>·</span></div>
+        <p className="insurance-kicker">ACCESO A LA PLATAFORMA</p>
+        <h2>{mode === "signin" ? "Bienvenido de nuevo" : "Crea tu cuenta"}</h2>
+        <p className="insurance-auth-subtitle">{mode === "signin" ? "Ingresa tus credenciales para acceder a tu espacio de trabajo." : "Registra tu cuenta para comenzar a utilizar PRI Insurance."}</p>
+        <form className="insurance-auth-form" onSubmit={submitAuth}>
+          {mode === "signup" && <label>Nombre completo<input value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name" placeholder="Tu nombre completo" required/></label>}
+          <label>Correo electrónico<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" placeholder="nombre@empresa.com" required/></label>
+          <label>Contraseña<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete={mode === "signin" ? "current-password" : "new-password"} placeholder="Ingresa tu contraseña" minLength={8} required/></label>
+          <SecurityVerification key={captchaResetKey} siteKey={turnstileSiteKey} onToken={setCaptchaToken} resetKey={captchaResetKey}/>
+          <button className="insurance-auth-submit" disabled={busy || (Boolean(turnstileSiteKey) && !captchaToken)}>{busy ? "Procesando…" : mode === "signin" ? "Entrar a PRI  →" : "Crear cuenta  →"}</button>
+        </form>
+        {message && <p className="insurance-auth-message" role="status">{message}</p>}
+        <button className="insurance-auth-switch" onClick={()=>{setMode(mode === "signin" ? "signup" : "signin");setMessage("");}}>{mode === "signin" ? "¿Primera vez? Crea tu cuenta" : "Ya tengo una cuenta · Iniciar sesión"}</button>
+        <div className="insurance-login-secure"><span>⌑</span> Acceso seguro · Plataforma PRI</div>
+      </div>
+    </section>
+  </div>;
 
   if (needsOrganization) return <div className="insurance-auth-page"><div className="insurance-auth-card">
     <div className="insurance-brand-mark">✦</div><p className="insurance-kicker">CONFIGURACIÓN INICIAL</p><h1>Registra tu aseguradora</h1>
