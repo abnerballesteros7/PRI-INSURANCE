@@ -5,6 +5,14 @@ import { supabase } from "./lib/supabase.js";
 const STATES = [["reported","Reportado"],["under_review","En revisión"],["investigating","En investigación"],["documents_pending","Documentación pendiente"],["approved","Aprobado"],["partially_approved","Aprobado parcialmente"],["rejected","Rechazado"],["settled","Indemnizado"],["closed","Cerrado"]];
 const PRIORITIES = [["low","Baja"],["normal","Normal"],["high","Alta"],["urgent","Urgente"]];
 const TYPES = ["Automóvil","Salud","Vida","Daños materiales","Responsabilidad civil","Incendio","Robo","Otro"];
+const parseMoneyInput = value => {
+ const raw=String(value??"").trim().replace(/\\s/g,"");
+ if(!raw)return 0;
+ if(raw.includes(",")&&raw.includes("."))return Number(raw.lastIndexOf(",")>raw.lastIndexOf(".")?raw.replace(/\\./g,"").replace(",","."):raw.replace(/,/g,""));
+ if(raw.includes(","))return Number(raw.replace(",","."));
+ if(/^\\d{1,3}(\\.\\d{3})+$/.test(raw))return Number(raw.replace(/\\./g,""));
+ return Number(raw);
+};
 const money = (v,c="USD") => new Intl.NumberFormat("es-PA",{style:"currency",currency:c,maximumFractionDigits:2}).format(Number(v||0));
 const localDateInput = () => { const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"); };
 const dateLabel = v => { if(!v)return "—"; const [y,m,d]=v.slice(0,10).split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString("es-PA",{day:"2-digit",month:"short",year:"numeric"}); };
@@ -34,7 +42,7 @@ export default function ClaimsPage({organizationId,userId}) {
  const openEdit=async r=>{setEditing(r);setForm({claim_number:r.claim_number,policy_id:r.policy_id,policyholder_id:r.policyholder_id,incident_date:r.incident_date,claim_type:r.claim_type,description:r.description,status:r.status,priority:r.priority,claimed_amount:String(r.claimed_amount),reserved_amount:String(r.reserved_amount),approved_amount:String(r.approved_amount),currency_code:r.currency_code||"USD"});setError("");setModal(true);const e=await supabase.from("claim_events").select("id,event_type,description,previous_status,new_status,occurred_at").eq("organization_id",organizationId).eq("claim_id",r.id).order("occurred_at",{ascending:false});setEvents(e.data||[]);};
  const save=async e=>{
   e.preventDefault();setBusy(true);setError("");
-  const payload={...form,organization_id:organizationId,incident_date:form.incident_date,claimed_amount:Number(form.claimed_amount||0),reserved_amount:Number(form.reserved_amount||0),approved_amount:Number(form.approved_amount||0),created_by:userId};
+  const payload={...form,organization_id:organizationId,incident_date:form.incident_date,claimed_amount:parseMoneyInput(form.claimed_amount),reserved_amount:parseMoneyInput(form.reserved_amount),approved_amount:parseMoneyInput(form.approved_amount),created_by:userId};
   const result=editing?await supabase.from("claims").update({...payload,created_by:undefined}).eq("id",editing.id).eq("organization_id",organizationId).select("id").single():await supabase.from("claims").insert(payload).select("id").single();
   if(result.error){setError(result.error.message);setBusy(false);return;}
   const claimId=editing?editing.id:result.data.id;
@@ -71,9 +79,9 @@ export default function ClaimsPage({organizationId,userId}) {
     <label>Fecha del evento<input type="date" required value={form.incident_date} onChange={e=>setForm({...form,incident_date:e.target.value})}/></label>
     <label>Tipo de siniestro<select value={form.claim_type} onChange={e=>setForm({...form,claim_type:e.target.value})}>{TYPES.map(t=><option key={t}>{t}</option>)}</select></label>
     <label>Prioridad<select value={form.priority} onChange={e=>setForm({...form,priority:e.target.value})}>{PRIORITIES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
-    <label>Monto reclamado<input type="number" min="0" step="0.01" required value={form.claimed_amount} onChange={e=>setForm({...form,claimed_amount:e.target.value})}/><small>Introduce el importe sin separador de miles. Ejemplo: 1500.00</small></label>
-    <label>Reserva<input type="number" min="0" step="0.01" value={form.reserved_amount} onChange={e=>setForm({...form,reserved_amount:e.target.value})}/><small>Ejemplo: 1500.00</small></label>
-    <label>Monto aprobado<input type="number" min="0" step="0.01" value={form.approved_amount} onChange={e=>setForm({...form,approved_amount:e.target.value})}/></label>
+    <label>Monto reclamado<input type="text" inputMode="decimal" required value={form.claimed_amount} onChange={e=>setForm({...form,claimed_amount:e.target.value})}/><small>Puedes escribir 1.500 o 1500.00; se interpretará como mil quinientos.</small></label>
+    <label>Reserva<input type="text" inputMode="decimal" value={form.reserved_amount} onChange={e=>setForm({...form,reserved_amount:e.target.value})}/><small>Ejemplo: 1500.00</small></label>
+    <label>Monto aprobado<input type="text" inputMode="decimal" value={form.approved_amount} onChange={e=>setForm({...form,approved_amount:e.target.value})}/></label>
     <label>Moneda<select value={form.currency_code} onChange={e=>setForm({...form,currency_code:e.target.value})}><option value="USD">USD · Dólar</option><option value="PAB">PAB · Balboa</option></select></label>
     <label className="policy-form-wide">Descripción del evento<textarea required rows="4" value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Describe lo ocurrido y los daños reportados…"/></label>
    </div>
