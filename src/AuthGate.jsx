@@ -3,7 +3,7 @@ import App from "./App.jsx";
 import { supabase, supabaseConfigured } from "./lib/supabase.js";
 import "./auth.css";
 
-const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
+const turnstileSiteKey = String(import.meta.env.VITE_TURNSTILE_SITE_KEY || "").replace(/^\\s*VITE_TURNSTILE_SITE_KEY\\s*=\\s*/i, "").trim();
 
 function SecurityVerification({ siteKey, onToken, resetKey }) {
   const container = useRef(null);
