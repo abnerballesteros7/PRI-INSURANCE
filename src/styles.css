@@ -87,3 +87,19 @@ body{height:100%;min-height:0;overflow:hidden;scrollbar-width:thin;scrollbar-col
 .date-button{white-space:nowrap;cursor:default;text-transform:capitalize}
 .welcome-row h1 span{color:#75d6c7}
 @media(max-width:760px){.app-shell{height:100dvh}.main{height:100dvh;overflow-y:auto}.content{padding-bottom:30px}.welcome-row{align-items:flex-start;flex-direction:column;gap:13px}.welcome-actions{width:100%;flex-wrap:wrap}.date-button{max-width:100%;overflow:hidden;text-overflow:ellipsis}}
+
+
+.audit-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.audit-toolbar{align-items:center;gap:12px;flex-wrap:wrap}
+.audit-search{display:flex;align-items:center;gap:9px;min-width:240px;flex:1;color:#8fa7bd;background:#101e30;border:1px solid #263b50;border-radius:10px;padding:0 12px;min-height:42px}
+.audit-search input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:#e6f0f7;font:inherit}
+.audit-search input::placeholder{color:#7890a6}
+.audit-stats{margin-top:14px}
+.audit-actor,.audit-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#9bb2c7;font-size:12px}
+.audit-action{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:650;background:#203348;color:#b7cce0}
+.audit-insert{background:#173b39;color:#73d8c6}
+.audit-update{background:#293653;color:#a9c5ff}
+.audit-delete{background:#482a35;color:#ffacb7}
+.audit-table td{white-space:normal;min-width:110px}
+.audit-table td:last-child{min-width:180px;max-width:300px;overflow-wrap:anywhere}
+@media(max-width:680px){.audit-actions{width:100%}.audit-actions button{flex:1}.audit-toolbar>*{width:100%}.audit-search{min-width:0}}
