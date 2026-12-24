@@ -2,6 +2,53 @@ import { useState } from "react";
 import { ArrowUp, BrainCircuit, CheckCircle2, Clock3, LockKeyhole, MessageSquare, RotateCcw, Sparkles, UserRound } from "lucide-react";
 import { supabase } from "./lib/supabase.js";
 
+
+function renderInline(text) {
+  return String(text).split(/(\\*\\*.*?\\*\\*|\\*[^*]+\\*)/g).map((part, index) => {
+    if (part.startsWith("**") && part.endsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;
+    if (part.startsWith("*") && part.endsWith("*")) return <em key={index}>{part.slice(1, -1)}</em>;
+    return part;
+  });
+}
+
+function renderAssistantContent(content) {
+  const lines = String(content || "").split("\\n");
+  const blocks = [];
+  for (let i = 0; i < lines.length;) {
+    const line = lines[i].trim();
+    if (!line) { i++; continue; }
+    if (line.startsWith("|") && i + 1 < lines.length && /^\\s*\\|?\\s*:?-{3,}/.test(lines[i + 1])) {
+      const parseRow = value => value.split("|").slice(1, -1).map(cell => cell.trim());
+      const headers = parseRow(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith("|")) { rows.push(parseRow(lines[i])); i++; }
+      blocks.push(<div className="pri-ai-table-wrap" key={"table-"+i}><table className="pri-ai-response-table"><thead><tr>{headers.map((cell,j)=><th key={j}>{renderInline(cell)}</th>)}</tr></thead><tbody>{rows.map((row,j)=><tr key={j}>{row.map((cell,k)=><td key={k}>{renderInline(cell)}</td>)}</tr>)}</tbody></table></div>);
+      continue;
+    }
+    if (/^#{1,3}\\s/.test(line)) {
+      const level = Math.min(3, (line.match(/^#+/) || ["##"])[0].length);
+      blocks.push(level === 1 ? <h3 key={i}>{renderInline(line.replace(/^#{1,3}\\s*/, ""))}</h3> : <h4 key={i}>{renderInline(line.replace(/^#{1,3}\\s*/, ""))}</h4>);
+      i++; continue;
+    }
+    if (/^---+$/.test(line)) { blocks.push(<hr key={i}/>); i++; continue; }
+    if (line.startsWith(">")) { blocks.push(<blockquote key={i}>{renderInline(line.replace(/^>\\s?/, ""))}</blockquote>); i++; continue; }
+    if (/^[-*]\\s/.test(line) || /^\\d+\\.\\s/.test(line)) {
+      const ordered = /^\\d+\\.\\s/.test(line), items = [];
+      while (i < lines.length && (/^\\s*[-*]\\s/.test(lines[i]) || /^\\s*\\d+\\.\\s/.test(lines[i]))) {
+        items.push(lines[i].replace(/^\\s*(?:[-*]|\\d+\\.)\\s+/, "")); i++;
+      }
+      const List = ordered ? "ol" : "ul";
+      blocks.push(<List key={"list-"+i}>{items.map((item,j)=><li key={j}>{renderInline(item)}</li>)}</List>);
+      continue;
+    }
+    const paragraph = [line]; i++;
+    while (i < lines.length && lines[i].trim() && !/^#{1,3}\\s/.test(lines[i].trim()) && !lines[i].trim().startsWith("|") && !lines[i].trim().startsWith(">") && !/^[-*]\\s/.test(lines[i].trim()) && !/^\\d+\\.\\s/.test(lines[i].trim()) && !/^---+$/.test(lines[i].trim())) { paragraph.push(lines[i].trim()); i++; }
+    blocks.push(<p key={"p-"+i}>{renderInline(paragraph.join(" "))}</p>);
+  }
+  return blocks;
+}
+
 const suggestions = [
   "Dame un resumen ejecutivo de la cartera de pólizas.",
   "¿Qué siniestros requieren mayor atención por prioridad?",
@@ -63,7 +110,7 @@ export default function PriAIPage({ organizationId }) {
         <div className="pri-ai-chat-top"><div className="pri-ai-avatar"><BrainCircuit size={19}/></div><div><b>PRI AI Insurance</b><small><span/> Análisis organizacional habilitado</small></div><div className="pri-ai-chat-top-right"><LockKeyhole size={14}/> Datos protegidos por organización</div></div>
         <div className="pri-ai-messages">
           {!messages.length && <div className="pri-ai-empty"><div className="pri-ai-orb"><Sparkles size={25}/></div><h3>Inteligencia para tus operaciones de seguros.</h3><p>Consulta indicadores de pólizas, siniestros, solicitudes, activos y riesgos. PRI AI responde usando datos agregados de tu organización.</p><div className="pri-ai-suggestions">{suggestions.map(item=><button type="button" key={item} onClick={()=>send(item)} disabled={loading}><MessageSquare size={15}/>{item}<ArrowUp size={14}/></button>)}</div></div>}
-          {messages.map((item,index)=><div className={"pri-ai-message "+(item.role==="user"?"user":"assistant")} key={index}><div className="pri-ai-message-icon">{item.role==="user"?<UserRound size={15}/>:<BrainCircuit size={16}/>}</div><div className="pri-ai-message-content"><small>{item.role==="user"?"TÚ":"PRI AI"}</small><p>{item.content}</p></div></div>)}
+          {messages.map((item,index)=><div className={"pri-ai-message "+(item.role==="user"?"user":"assistant")} key={index}><div className="pri-ai-message-icon">{item.role==="user"?<UserRound size={15}/>:<BrainCircuit size={16}/>}</div><div className="pri-ai-message-content"><small>{item.role==="user"?"TÚ":"PRI AI"}</small>{item.role==="assistant" ? <div className="pri-ai-rich-content">{renderAssistantContent(item.content)}</div> : <p>{item.content}</p>}</div></div>)}
           {loading && <div className="pri-ai-message assistant"><div className="pri-ai-message-icon"><BrainCircuit size={16}/></div><div className="pri-ai-message-content"><small>PRI AI</small><p className="pri-ai-thinking"><i/><i/><i/> Analizando datos autorizados...</p></div></div>}
           {error && <div className="pri-ai-error">{error}</div>}
         </div>
