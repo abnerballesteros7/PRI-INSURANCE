@@ -133,11 +133,31 @@ export async function onRequestPost({ request, env }) {
       ...history,
       { role: "user", content: question }
     ];
-    const result = await env.AI.run(MODEL, { messages, max_completion_tokens: 1100, reasoning_effort: "medium", temperature: 0.2 });
-    const reply = typeof result?.response === "string" ? result.response : typeof result?.result === "string" ? result.result : "";
-    if (!reply.trim()) return json({ error: "El modelo no devolvió una respuesta. Intenta nuevamente." }, 502);
+    const result = await env.AI.run(MODEL, { messages, max_completion_tokens: 1600, reasoning_effort: "medium", temperature: 0.2 });
+    const choiceContent = result?.choices?.[0]?.message?.content;
+    const contentText = Array.isArray(choiceContent)
+      ? choiceContent.map(part => typeof part?.text === "string" ? part.text : "").join("\\n")
+      : typeof choiceContent === "string" ? choiceContent : "";
+    const replyCandidates = [
+      result?.response,
+      result?.result,
+      result?.output_text,
+      result?.content,
+      contentText
+    ];
+    const reply = replyCandidates.find(value => typeof value === "string" && value.trim()) || "";
+    if (!reply.trim()) {
+      console.error("PRI_AI_EMPTY_MODEL_RESPONSE", JSON.stringify({
+        model: MODEL,
+        resultKeys: result && typeof result === "object" ? Object.keys(result) : [],
+        finishReason: result?.choices?.[0]?.finish_reason || null,
+        hasUsage: Boolean(result?.usage)
+      }));
+      return json({ error: "Workers AI respondió sin texto utilizable. Reintenta en unos segundos." }, 502);
+    }
     return json({ reply: reply.trim(), model: MODEL, sources: ["Pólizas", "Siniestros", "Solicitudes", "Riesgos y activos"], scope: "Organización activa · solo lectura" });
   } catch (error) {
-    return json({ error: error?.message || "No se pudo procesar la consulta." }, 500);
+    console.error("PRI_AI_FUNCTION_ERROR", error?.name || "Error", error?.message || "unknown");
+    return json({ error: "PRI AI no pudo completar la consulta. Revisa los registros de Pages Functions con el identificador PRI_AI_FUNCTION_ERROR." }, 500);
   }
 }
