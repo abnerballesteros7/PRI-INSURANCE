@@ -4,6 +4,7 @@ import ClaimsPage from "./ClaimsPage.jsx";
 import PolicyholdersPage from "./PolicyholdersPage.jsx";
 import ProductsPage from "./ProductsPage.jsx";
 import ReclamationsPage from "./ReclamationsPage.jsx";
+import DocumentsPage from "./DocumentsPage.jsx";
 import {
   Activity, AlertTriangle, ArrowDownRight, ArrowUpRight, Bell, BriefcaseBusiness,
   Building2, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, CircleHelp,
@@ -21,7 +22,7 @@ const nav = [
     ["Panel principal", LayoutDashboard], ["Inteligencia", Sparkles]
   ]},
   { label: "OPERACIONES", items: [
-    ["Pólizas", FileText], ["Productos", Package], ["Siniestros", Shield], ["Reclamaciones", ClipboardList],
+    ["Pólizas", FileText], ["Productos", Package], ["Siniestros", Shield], ["Reclamaciones", ClipboardList], ["Documentos", FileText],
     ["Solicitudes", BriefcaseBusiness], ["Asegurados", Users], ["Riesgos y activos", Building2]
   ]},
   { label: "CONTROL", items: [
@@ -97,10 +98,10 @@ export default function App({ organization, session }) {
       {notifications && <div className="notification-pop"><b>Notificaciones</b><p>No tienes notificaciones nuevas.</p></div>}
       <div className="content">
         <div className="welcome-row">
-          <div><div className="eyebrow"><span className="live-dot"/> CENTRO DE CONTROL</div><h1>{dashboard ? "Panel principal" : active}</h1><p>{dashboard ? "Visión general del rendimiento y las operaciones de tu aseguradora." : active === "Pólizas" ? "Gestión operativa de pólizas, productos y asegurados de tu organización." : active === "Productos" ? "Administración del catálogo de productos y ramos de seguros." : active === "Reclamaciones" ? "Evaluación, seguimiento y resolución de reclamaciones." : active === "Siniestros" ? "Registro, evaluación y seguimiento de siniestros de tu organización." : `Vista de ${active.toLowerCase()} · módulo en preparación.`}</p></div>
+          <div><div className="eyebrow"><span className="live-dot"/> CENTRO DE CONTROL</div><h1>{dashboard ? "Panel principal" : active}</h1><p>{dashboard ? "Visión general del rendimiento y las operaciones de tu aseguradora." : active === "Pólizas" ? "Gestión operativa de pólizas, productos y asegurados de tu organización." : active === "Productos" ? "Administración del catálogo de productos y ramos de seguros." : active === "Reclamaciones" ? "Evaluación, seguimiento y resolución de reclamaciones." : active === "Documentos" ? "Repositorio privado de expedientes y archivos de la aseguradora." : active === "Siniestros" ? "Registro, evaluación y seguimiento de siniestros de tu organización." : `Vista de ${active.toLowerCase()} · módulo en preparación.`}</p></div>
           <div className="welcome-actions"><button className="date-button"><CalendarDays size={16}/> 23 dic, 2026 <ChevronDown size={14}/></button><button className="primary-button" onClick={()=>setActive("Reportes")}><FileBarChart2 size={16}/> Generar reporte</button></div>
         </div>
-        {active === "Pólizas" ? <PoliciesPage organizationId={organization?.id} userId={session?.user?.id} /> : active === "Productos" ? <ProductsPage organizationId={organization?.id} role={organization?.role} /> : active === "Reclamaciones" ? <ReclamationsPage organizationId={organization?.id} userId={session?.user?.id} role={organization?.role} /> : active === "Siniestros" ? <ClaimsPage organizationId={organization?.id} userId={session?.user?.id} /> : active === "Asegurados" ? <PolicyholdersPage organizationId={organization?.id} /> : !dashboard ? <section className="module-placeholder">
+        {active === "Pólizas" ? <PoliciesPage organizationId={organization?.id} userId={session?.user?.id} /> : active === "Productos" ? <ProductsPage organizationId={organization?.id} role={organization?.role} /> : active === "Reclamaciones" ? <ReclamationsPage organizationId={organization?.id} userId={session?.user?.id} role={organization?.role} /> : active === "Documentos" ? <DocumentsPage organizationId={organization?.id} userId={session?.user?.id} role={organization?.role} /> : active === "Siniestros" ? <ClaimsPage organizationId={organization?.id} userId={session?.user?.id} /> : active === "Asegurados" ? <PolicyholdersPage organizationId={organization?.id} /> : !dashboard ? <section className="module-placeholder">
           <div className="placeholder-icon"><LifeBuoy size={25}/></div><h2>{active}</h2><p>La sección está creada dentro de PRI Insurance. La funcionalidad operativa y las conexiones con datos reales se incorporarán de forma independiente.</p><span className="demo-tag">MÓDULO EN PREPARACIÓN</span>
         </section> : <>
           <div className="demo-banner"><div className="demo-banner-icon"><Zap size={16}/></div><span><b>Entorno de demostración</b> · Las cifras y registros mostrados son ilustrativos, no corresponden a operaciones reales.</span><button onClick={()=>setActive("Inteligencia")}>Explorar inteligencia <ChevronRight size={14}/></button></div>
