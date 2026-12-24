@@ -30,7 +30,11 @@ import {
   PieChart, Pie, Cell
 } from "recharts";
 
-const CORE_MODULE_IDS = {\n  "Panel principal":"dashboard","Inteligencia":"intelligence","PRI AI":"pri_ai","Pólizas":"policies","Productos":"products","Siniestros":"claims","Reclamaciones":"reclamations","Documentos":"documents","Solicitudes":"applications","Renovaciones":"renewals","Cobros y pagos":"premium_billing","Asegurados":"policyholders","Riesgos y activos":"risks_assets","Sucursales":"branches","SLA y rendimiento":"sla","Reportes":"reports","Auditoría":"audit"\n};\n\nconst nav = [
+const CORE_MODULE_IDS = {
+  "Panel principal":"dashboard","Inteligencia":"intelligence","PRI AI":"pri_ai","Pólizas":"policies","Productos":"products","Siniestros":"claims","Reclamaciones":"reclamations","Documentos":"documents","Solicitudes":"applications","Renovaciones":"renewals","Cobros y pagos":"premium_billing","Asegurados":"policyholders","Riesgos y activos":"risks_assets","Sucursales":"branches","SLA y rendimiento":"sla","Reportes":"reports","Auditoría":"audit"
+};
+
+const nav = [
   { label: "GENERAL", items: [
     ["Panel principal", LayoutDashboard], ["Inteligencia", Sparkles], ["PRI AI", BrainCircuit]
   ]},
@@ -80,7 +84,8 @@ export default function App({ organization, session }) {
   const [panamaClock, setPanamaClock] = useState(Date.now());
   const normalizedRole = String(organization?.role || "").trim().toLowerCase();
   const canViewAudit = ["owner", "manager", "analyst", "propietario", "gerente", "analista"].includes(normalizedRole);
-  useEffect(() => { const timer = window.setInterval(() => setPanamaClock(Date.now()), 60000); return () => window.clearInterval(timer); }, []);\n  useEffect(() => { activatePriCoreModule(CORE_MODULE_IDS[active], { organizationId: organization?.id, userId: session?.user?.id, role: organization?.role }); }, [active, organization?.id, organization?.role, session?.user?.id]);
+  useEffect(() => { const timer = window.setInterval(() => setPanamaClock(Date.now()), 60000); return () => window.clearInterval(timer); }, []);
+  useEffect(() => { activatePriCoreModule(CORE_MODULE_IDS[active], { organizationId: organization?.id, userId: session?.user?.id, role: organization?.role }); }, [active, organization?.id, organization?.role, session?.user?.id]);
   useEffect(() => {
     let active = true;
     const loadRegisteredUser = async () => {
