@@ -6,6 +6,7 @@ import ProductsPage from "./ProductsPage.jsx";
 import ReclamationsPage from "./ReclamationsPage.jsx";
 import DocumentsPage from "./DocumentsPage.jsx";
 import ApplicationsPage from "./ApplicationsPage.jsx";
+import DashboardPage from "./DashboardPage.jsx";
 import {
   Activity, AlertTriangle, ArrowDownRight, ArrowUpRight, Bell, BriefcaseBusiness,
   Building2, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, CircleHelp,
@@ -104,41 +105,7 @@ export default function App({ organization, session }) {
         </div>
         {active === "Pólizas" ? <PoliciesPage organizationId={organization?.id} userId={session?.user?.id} /> : active === "Productos" ? <ProductsPage organizationId={organization?.id} role={organization?.role} /> : active === "Reclamaciones" ? <ReclamationsPage organizationId={organization?.id} userId={session?.user?.id} role={organization?.role} /> : active === "Documentos" ? <DocumentsPage organizationId={organization?.id} userId={session?.user?.id} role={organization?.role} /> : active === "Siniestros" ? <ClaimsPage organizationId={organization?.id} userId={session?.user?.id} /> : active === "Asegurados" ? <PolicyholdersPage organizationId={organization?.id} /> : active === "Solicitudes" ? <ApplicationsPage organizationId={organization?.id} userId={session?.user?.id} role={organization?.role} /> : !dashboard ? <section className="module-placeholder">
           <div className="placeholder-icon"><LifeBuoy size={25}/></div><h2>{active}</h2><p>La sección está creada dentro de PRI Insurance. La funcionalidad operativa y las conexiones con datos reales se incorporarán de forma independiente.</p><span className="demo-tag">MÓDULO EN PREPARACIÓN</span>
-        </section> : <>
-          <div className="demo-banner"><div className="demo-banner-icon"><Zap size={16}/></div><span><b>Entorno de demostración</b> · Las cifras y registros mostrados son ilustrativos, no corresponden a operaciones reales.</span><button onClick={()=>setActive("Inteligencia")}>Explorar inteligencia <ChevronRight size={14}/></button></div>
-          <section className="metrics-grid">
-            <Metric label="Pólizas activas" value="8,492" change="+8.2%" note="vs. periodo anterior" icon={ShieldCheck} color="#55C5B4"/>
-            <Metric label="Primas emitidas" value="$2.84M" change="+12.6%" note="vs. periodo anterior" icon={Wallet} color="#82A4F5"/>
-            <Metric label="Siniestros abiertos" value="184" change="+3.1%" note="vs. periodo anterior" icon={AlertTriangle} color="#E8B46C"/>
-            <Metric label="Tasa de resolución" value="87.4%" change="+4.8%" note="vs. periodo anterior" icon={CheckCircle2} color="#A88AE6"/>
-          </section>
-          <section className="charts-grid">
-            <div className="panel trend-panel">
-              <div className="panel-heading"><div><h3>Actividad de siniestros</h3><p>Ingresados frente a resueltos</p></div><select value={period} onChange={e=>setPeriod(e.target.value)}><option>Últimos 6 meses</option><option>Últimos 12 meses</option></select></div>
-              <div className="legend"><span><i className="legend-dot teal"/>Ingresados</span><span><i className="legend-dot blue"/>Resueltos</span></div>
-              <div className="chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={trend} margin={{top:8,right:8,left:-22,bottom:0}}><defs><linearGradient id="claimsFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#55C5B4" stopOpacity={0.22}/><stop offset="95%" stopColor="#55C5B4" stopOpacity={0}/></linearGradient><linearGradient id="settledFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#7897E9" stopOpacity={0.16}/><stop offset="95%" stopColor="#7897E9" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#233348" strokeDasharray="3 5" vertical={false}/><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill:"#718198",fontSize:11}} dy={10}/><YAxis axisLine={false} tickLine={false} tick={{fill:"#718198",fontSize:11}}/><Tooltip contentStyle={{background:"#142338",border:"1px solid #2A3B50",borderRadius:10,color:"#E8EEF7"}}/><Area type="monotone" dataKey="claims" name="Ingresados" stroke="#55C5B4" strokeWidth={2.4} fill="url(#claimsFill)"/><Area type="monotone" dataKey="settled" name="Resueltos" stroke="#7897E9" strokeWidth={2.2} fill="url(#settledFill)"/></AreaChart></ResponsiveContainer></div>
-            </div>
-            <div className="panel portfolio-panel">
-              <div className="panel-heading"><div><h3>Composición de cartera</h3><p>Distribución por ramo</p></div><button className="more-button"><MoreHorizontal size={19}/></button></div>
-              <div className="donut-wrap"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={portfolio} dataKey="value" nameKey="name" innerRadius={65} outerRadius={88} paddingAngle={3} stroke="none">{portfolio.map(p=><Cell key={p.name} fill={p.color}/>)}</Pie><Tooltip contentStyle={{background:"#142338",border:"1px solid #2A3B50",borderRadius:10}} formatter={v=>[`${v}%`,"Cartera"]}/></PieChart></ResponsiveContainer><div className="donut-center"><strong>100%</strong><span>Total cartera</span></div></div>
-              <div className="portfolio-legend">{portfolio.map(p=><div key={p.name}><span><i style={{background:p.color}}/>{p.name}</span><b>{p.value}%</b></div>)}</div>
-            </div>
-          </section>
-          <section className="bottom-grid">
-            <div className="panel claims-panel">
-              <div className="panel-heading"><div><h3>Siniestros recientes</h3><p>Seguimiento de los últimos casos registrados</p></div><button className="text-link" onClick={()=>setActive("Siniestros")}>Ver todos <ChevronRight size={14}/></button></div>
-              <div className="table-wrap"><table><thead><tr><th>CASO / ASEGURADO</th><th>TIPO</th><th>FECHA</th><th>MONTO</th><th>ESTADO</th></tr></thead><tbody>{claims.map(c=><tr key={c.id}><td><b>{c.id}</b><span>{c.client}</span></td><td>{c.type}</td><td>{c.date}</td><td className="amount">{c.amount}</td><td><span className={`status ${c.tone}`}>{c.status}</span></td></tr>)}</tbody></table></div>
-            </div>
-            <div className="panel alerts-panel">
-              <div className="panel-heading"><div><h3>Atención prioritaria</h3><p>Elementos que requieren seguimiento</p></div><span className="alert-count">3</span></div>
-              <div className="alert-item"><div className="alert-symbol amber"><Clock3 size={17}/></div><div><b>Vencimiento de SLA</b><p>5 casos próximos a superar el tiempo objetivo.</p><small>Hace 18 min</small></div><ChevronRight size={16}/></div>
-              <div className="alert-item"><div className="alert-symbol red"><AlertTriangle size={17}/></div><div><b>Documentación pendiente</b><p>8 expedientes requieren documentos adicionales.</p><small>Hace 42 min</small></div><ChevronRight size={16}/></div>
-              <div className="alert-item"><div className="alert-symbol blue"><FileText size={17}/></div><div><b>Renovaciones próximas</b><p>24 pólizas vencen durante los próximos 15 días.</p><small>Hace 1 h</small></div><ChevronRight size={16}/></div>
-              <button className="all-alerts" onClick={()=>setActive("SLA y rendimiento")}>Ver centro de seguimiento <ChevronRight size={14}/></button>
-            </div>
-          </section>
-          <footer className="footer"><span>PRI INSURANCE <i/> Plataforma de inteligencia y operaciones</span><span>Versión inicial · Datos ilustrativos</span></footer>
-        </>}
+        </section> : <DashboardPage organizationId={organization?.id} onNavigate={setActive} /> }
       </div>
     </main>
   </div>;
