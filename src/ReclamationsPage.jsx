@@ -43,7 +43,7 @@ export default function ReclamationsPage({organizationId,userId,role}){
  const approved=rows.reduce((n,r)=>n+Number(r.approved_amount||0),0);
  const reserves=rows.reduce((n,r)=>n+Number(r.reserved_amount||0),0);
  return <section className="claims-page">
-  <div className="policies-heading"><div><span className="policies-eyebrow"><ClipboardList size={14}/> GESTIÓN DE RECLAMACIONES</span><h2>Evaluación de reclamaciones</h2><p>Revisa solicitudes derivadas de siniestros, controla reservas y registra decisiones.</p></div><button type="button" className="policies-refresh" onClick={() = aria-label="Actualizar datos" title="Actualizar datos"><RefreshCw size={15} className={loading ? "spin" : ""}/><span>Actualizar</span></button></div>
+  <div className="policies-heading"><div><span className="policies-eyebrow"><ClipboardList size={14}/> GESTIÓN DE RECLAMACIONES</span><h2>Evaluación de reclamaciones</h2><p>Revisa solicitudes derivadas de siniestros, controla reservas y registra decisiones.</p></div><button type="button" className="policies-refresh" onClick={() => void load()} disabled={loading} aria-label="Actualizar datos" title="Actualizar datos"><RefreshCw size={15} className={loading ? "spin" : ""}/><span>Actualizar</span></button></div>
   <div className="policies-stats">
    <div><span><FileText size={17}/></span><small>Expedientes registrados</small><strong>{rows.length}</strong></div>
    <div><span><Clock3 size={17}/></span><small>En gestión</small><strong>{pending.length}</strong></div>
