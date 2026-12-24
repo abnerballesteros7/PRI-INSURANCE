@@ -1,7 +1,41 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import App from "./App.jsx";
 import { supabase, supabaseConfigured } from "./lib/supabase.js";
 import "./auth.css";
+
+const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
+
+function SecurityVerification({ siteKey, onToken, resetKey }) {
+  const container = useRef(null);
+  useEffect(() => {
+    if (!siteKey || !container.current) return;
+    let widgetId = null;
+    let cancelled = false;
+    const render = () => {
+      if (cancelled || !container.current || !window.turnstile) return;
+      container.current.innerHTML = "";
+      widgetId = window.turnstile.render(container.current, {
+        sitekey: siteKey, theme: "dark", size: "flexible",
+        callback: token => onToken(token),
+        "expired-callback": () => onToken(""),
+        "error-callback": () => onToken("")
+      });
+    };
+    if (window.turnstile) render();
+    else {
+      let script = document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]');
+      if (!script) {
+        script = document.createElement("script");
+        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true; script.defer = true; document.head.appendChild(script);
+      }
+      script.addEventListener("load", render);
+    }
+    return () => { cancelled = true; if (widgetId !== null && window.turnstile) window.turnstile.remove(widgetId); };
+  }, [siteKey, onToken, resetKey]);
+  if (!siteKey) return <div className="insurance-verification-notice">La verificación de seguridad se activará al configurar la clave pública de Turnstile para este dominio.</div>;
+  return <div className="insurance-verification"><p>VERIFICACIÓN DE SEGURIDAD</p><div ref={container}/><small>Protección de acceso mediante Cloudflare Turnstile.</small></div>;
+}
 
 export default function AuthGate() {
   const [session, setSession] = useState(null);
@@ -14,7 +48,7 @@ export default function AuthGate() {
   const [organization, setOrganization] = useState(null);
   const [needsOrganization, setNeedsOrganization] = useState(false);
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false);\n  const [captchaToken, setCaptchaToken] = useState("");\n  const [captchaResetKey, setCaptchaResetKey] = useState(0);\n  const [organizationStep, setOrganizationStep] = useState("form");
 
   useEffect(() => {
     if (!supabaseConfigured) { setLoading(false); return; }
@@ -73,7 +107,7 @@ export default function AuthGate() {
           password,
           options: {
             data: { full_name: fullName.trim() },
-            emailRedirectTo: "https://insurance.panamaretail.us.ci"
+            emailRedirectTo: "https://insurance.panamaretail.us.ci",\n            ...(captchaToken ? { captchaToken } : {})
           }
         });
         if (error) throw error;
@@ -83,7 +117,7 @@ export default function AuthGate() {
           setSession(data.session);
         }
       } else {
-        const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password, options: captchaToken ? { captchaToken } : {} });
         if (error) throw error;
         setSession(data.session);
       }
@@ -135,7 +169,7 @@ export default function AuthGate() {
       {mode === "signup" && <label>Nombre completo<input value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name" required/></label>}
       <label>Correo electrónico<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" required/></label>
       <label>Contraseña<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={8} required/></label>
-      <button className="insurance-auth-submit" disabled={busy}>{busy ? "Procesando…" : mode === "signin" ? "Iniciar sesión" : "Crear cuenta"}</button>
+      <SecurityVerification key={captchaResetKey} siteKey={turnstileSiteKey} onToken={setCaptchaToken} resetKey={captchaResetKey}/>\n      <button className="insurance-auth-submit" disabled={busy || (Boolean(turnstileSiteKey) && !captchaToken)}>{busy ? "Procesando…" : mode === "signin" ? "Acceso a la plataforma" : "Crear cuenta"}</button>
     </form>
     {message && <p className="insurance-auth-message" role="status">{message}</p>}
     <button className="insurance-auth-switch" onClick={()=>{setMode(mode === "signin" ? "signup" : "signin");setMessage("");}}>{mode === "signin" ? "¿Primera vez? Crear una cuenta" : "Ya tengo una cuenta · Iniciar sesión"}</button>
@@ -144,10 +178,12 @@ export default function AuthGate() {
   if (needsOrganization) return <div className="insurance-auth-page"><div className="insurance-auth-card">
     <div className="insurance-brand-mark">✦</div><p className="insurance-kicker">CONFIGURACIÓN INICIAL</p><h1>Registra tu aseguradora</h1>
     <p className="insurance-auth-subtitle">Este espacio será el entorno privado de tu organización. Tu cuenta quedará como Owner.</p>
-    <form className="insurance-auth-form" onSubmit={createOrganization}>
+    {organizationStep === "form" ? <form className="insurance-auth-form" onSubmit={reviewOrganization}>
       <label>Nombre de la aseguradora<input value={organizationName} onChange={e=>setOrganizationName(e.target.value)} placeholder="Ej. Aseguradora Panamá" minLength={2} maxLength={160} required/></label>
-      <button className="insurance-auth-submit" disabled={busy || organizationName.trim().length < 2}>{busy ? "Creando espacio…" : "Crear espacio de trabajo"}</button>
-    </form>
+      <button className="insurance-auth-submit" disabled={busy || organizationName.trim().length < 2}>Continuar</button>
+    </form> : <div className="insurance-organization-review">
+      <div className="insurance-verification-mark">✓</div><p className="insurance-kicker">VERIFICACIÓN DE ORGANIZACIÓN</p><h2>Confirma los datos</h2><p>Revisa el nombre antes de crear el espacio privado de tu aseguradora.</p><div className="insurance-review-field"><small>NOMBRE DE LA ASEGURADORA</small><b>{organizationName.trim()}</b></div><div className="insurance-review-actions"><button type="button" className="insurance-auth-switch" onClick={()=>setOrganizationStep("form")}>Volver a editar</button><button type="button" className="insurance-auth-submit" disabled={busy} onClick={createOrganization}>{busy ? "Creando espacio…" : "Confirmar y crear organización"}</button></div>
+    </div>
     {message && <p className="insurance-auth-message" role="status">{message}</p>}
     <button className="insurance-auth-switch" onClick={signOut}>Cerrar sesión</button>
   </div></div>;
