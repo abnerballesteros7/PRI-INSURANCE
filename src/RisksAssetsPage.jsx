@@ -62,7 +62,7 @@ export default function RisksAssetsPage({organizationId,userId,role}) {
   </div>
   <p className="policies-footnote">El nivel se calcula automáticamente multiplicando probabilidad e impacto (escala de 1 a 5). Crítico: 20–25; alto: 12–19; moderado: 6–11; bajo: 1–5. La clasificación es una herramienta de priorización, no una decisión automática de cobertura o indemnización.</p>
   {modal&&<div className="policy-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setModal("");}}><form className="policy-modal" onSubmit={modal==="asset"?saveAsset:saveRisk}><div className="policy-modal-head"><div><span>{modal==="asset"?"INVENTARIO DE ACTIVOS":"ANÁLISIS DE RIESGO"}</span><h3>{editing?"Editar":"Registrar"} {modal==="asset"?"activo":"evaluación"}</h3></div><button type="button" className="policy-close" onClick={()=>setModal("")}><X size={18}/></button></div>
-   <div className="policy-form"><div className="form-grid">
+   <div className="policy-form"><div className="policy-form-grid">
     {modal==="asset"?<>
      <label>Código del activo<input required maxLength={60} value={assetForm.asset_code} onChange={e=>setAssetForm({...assetForm,asset_code:e.target.value})} placeholder="ACT-2026-001"/></label>
      <label>Nombre del activo<input required minLength={2} maxLength={180} value={assetForm.asset_name} onChange={e=>setAssetForm({...assetForm,asset_name:e.target.value})} placeholder="Edificio, vehículo, equipo…"/></label>
@@ -74,8 +74,8 @@ export default function RisksAssetsPage({organizationId,userId,role}) {
      <label>Ubicación<input value={assetForm.location} onChange={e=>setAssetForm({...assetForm,location:e.target.value})} placeholder="Dirección o ubicación"/></label>
      <label>Valor asegurado<input type="number" min="0" step="0.01" value={assetForm.insured_value} onChange={e=>setAssetForm({...assetForm,insured_value:e.target.value})}/></label>
      <label>Moneda<select value={assetForm.currency_code} onChange={e=>setAssetForm({...assetForm,currency_code:e.target.value})}><option>USD</option><option>PAB</option><option>EUR</option></select></label>
-     <label className="full">Descripción<textarea rows="2" value={assetForm.description} onChange={e=>setAssetForm({...assetForm,description:e.target.value})}/></label>
-     <label className="full">Notas<textarea rows="2" value={assetForm.notes} onChange={e=>setAssetForm({...assetForm,notes:e.target.value})}/></label>
+     <label className="policy-form-wide">Descripción<textarea rows="2" value={assetForm.description} onChange={e=>setAssetForm({...assetForm,description:e.target.value})}/></label>
+     <label className="policy-form-wide">Notas<textarea rows="2" value={assetForm.notes} onChange={e=>setAssetForm({...assetForm,notes:e.target.value})}/></label>
     </>:<>
      <label>Activo vinculado<select required value={riskForm.asset_id} onChange={e=>setRiskForm({...riskForm,asset_id:e.target.value})}><option value="">Seleccionar activo</option>{assets.filter(a=>a.status==="active").map(a=><option key={a.id} value={a.id}>{a.asset_code} — {a.asset_name}</option>)}</select></label>
      <label>Número de evaluación<input required value={riskForm.assessment_number} onChange={e=>setRiskForm({...riskForm,assessment_number:e.target.value})}/></label>
@@ -86,11 +86,11 @@ export default function RisksAssetsPage({organizationId,userId,role}) {
      <div className="risk-score-preview"><small>NIVEL CALCULADO</small><b>{score} / 25 · {scoreLabel(score)}</b></div>
      <label>Fecha de evaluación<input type="date" required value={riskForm.assessment_date} onChange={e=>setRiskForm({...riskForm,assessment_date:e.target.value})}/></label>
      <label>Próxima revisión<input type="date" value={riskForm.next_review_date} onChange={e=>setRiskForm({...riskForm,next_review_date:e.target.value})}/></label>
-     <label className="full">Descripción del riesgo<textarea required minLength={3} maxLength={2000} rows="3" value={riskForm.hazard_description} onChange={e=>setRiskForm({...riskForm,hazard_description:e.target.value})} placeholder="Describe el evento, causa y posible consecuencia…"/></label>
-     <label className="full">Plan de mitigación<textarea rows="3" value={riskForm.mitigation_plan} onChange={e=>setRiskForm({...riskForm,mitigation_plan:e.target.value})} placeholder="Acciones preventivas, responsables y controles…"/></label>
-     <label className="full">Notas<textarea rows="2" value={riskForm.notes} onChange={e=>setRiskForm({...riskForm,notes:e.target.value})}/></label>
+     <label className="policy-form-wide">Descripción del riesgo<textarea required minLength={3} maxLength={2000} rows="3" value={riskForm.hazard_description} onChange={e=>setRiskForm({...riskForm,hazard_description:e.target.value})} placeholder="Describe el evento, causa y posible consecuencia…"/></label>
+     <label className="policy-form-wide">Plan de mitigación<textarea rows="3" value={riskForm.mitigation_plan} onChange={e=>setRiskForm({...riskForm,mitigation_plan:e.target.value})} placeholder="Acciones preventivas, responsables y controles…"/></label>
+     <label className="policy-form-wide">Notas<textarea rows="2" value={riskForm.notes} onChange={e=>setRiskForm({...riskForm,notes:e.target.value})}/></label>
     </>}
-   </div></div><div className="policy-modal-foot"><button type="button" className="policy-secondary" onClick={()=>setModal("")}>Cancelar</button><button className="policies-primary" disabled={busy}>{busy?"Guardando…":"Guardar"}</button></div>
+   </div></div><div className="policy-modal-actions"><button type="button" className="policy-secondary" onClick={()=>setModal("")}>Cancelar</button><button className="policies-primary" disabled={busy}>{busy?"Guardando…":"Guardar"}</button></div>
   </form></div>}
  </section>;
 }
