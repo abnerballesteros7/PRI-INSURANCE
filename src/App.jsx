@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./lib/supabase.js";
-import { activatePriCoreModule } from "./core/pri-core.js";
+import { activatePriCoreModule, connectPriCoreRealtime } from "./core/pri-core.js";
 import PoliciesPage from "./PoliciesPage.jsx";
 import ClaimsPage from "./ClaimsPage.jsx";
 import PolicyholdersPage from "./PolicyholdersPage.jsx";
@@ -86,6 +86,7 @@ export default function App({ organization, session }) {
   const canViewAudit = ["owner", "manager", "analyst", "propietario", "gerente", "analista"].includes(normalizedRole);
   useEffect(() => { const timer = window.setInterval(() => setPanamaClock(Date.now()), 60000); return () => window.clearInterval(timer); }, []);
   useEffect(() => { activatePriCoreModule(CORE_MODULE_IDS[active], { organizationId: organization?.id, userId: session?.user?.id, role: organization?.role }); }, [active, organization?.id, organization?.role, session?.user?.id]);
+  useEffect(() => connectPriCoreRealtime(supabase, organization?.id), [organization?.id]);
   useEffect(() => {
     let active = true;
     const loadRegisteredUser = async () => {
