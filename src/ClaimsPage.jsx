@@ -6,11 +6,11 @@ const STATES = [["reported","Reportado"],["under_review","En revisión"],["inves
 const PRIORITIES = [["low","Baja"],["normal","Normal"],["high","Alta"],["urgent","Urgente"]];
 const TYPES = ["Automóvil","Salud","Vida","Daños materiales","Responsabilidad civil","Incendio","Robo","Otro"];
 const parseMoneyInput = value => {
- const raw=String(value??"").trim().replace(/\\s/g,"");
+ const raw=String(value??"").trim().replace(/\s/g,"");
  if(!raw)return 0;
- if(raw.includes(",")&&raw.includes("."))return Number(raw.lastIndexOf(",")>raw.lastIndexOf(".")?raw.replace(/\\./g,"").replace(",","."):raw.replace(/,/g,""));
+ if(raw.includes(",")&&raw.includes("."))return Number(raw.lastIndexOf(",")>raw.lastIndexOf(".")?raw.replace(/\./g,"").replace(",","."):raw.replace(/,/g,""));
  if(raw.includes(","))return Number(raw.replace(",","."));
- if(/^\\d{1,3}(\\.\\d{3})+$/.test(raw))return Number(raw.replace(/\\./g,""));
+ if(/^\d{1,3}(\.\d{3})+$/.test(raw))return Number(raw.replace(/\./g,""));
  return Number(raw);
 };
 const money = (v,c="USD") => new Intl.NumberFormat("es-PA",{style:"currency",currency:c,maximumFractionDigits:2}).format(Number(v||0));
