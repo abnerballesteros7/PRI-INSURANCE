@@ -160,9 +160,19 @@ export default function AuthGate() {
   }
 
   async function signOut() {
-    await supabase.auth.signOut();
-    setOrganization(null);
-    setNeedsOrganization(false);
+    setBusy(true);
+    setMessage("");
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      setOrganization(null);
+      setNeedsOrganization(false);
+      setSession(null);
+    } catch (error) {
+      setMessage(`No se pudo cerrar la sesión: ${error.message || "Inténtalo de nuevo."}`);
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (!supabaseConfigured) return <div className="insurance-auth-page"><div className="insurance-auth-card"><div className="insurance-brand-mark">✦</div><p className="insurance-kicker">PRI INSURANCE · CONFIGURACIÓN</p><h1>Conexión pendiente</h1><p>El proyecto ya tiene su cliente de autenticación preparado. Falta configurar las variables de entorno de Cloudflare Pages para conectar este sitio con el proyecto Supabase de PRI Insurance.</p><div className="insurance-config-list"><code>VITE_SUPABASE_URL</code><code>VITE_SUPABASE_PUBLISHABLE_KEY</code></div><small>No se requiere una clave secreta ni service_role en el navegador.</small></div></div>;
@@ -198,7 +208,7 @@ export default function AuthGate() {
   </div></div>;
 
   return <div className="insurance-session-shell">
-    <div className="insurance-session-bar"><span><b>{organization?.name || "PRI Insurance"}</b><i>{organization?.role || "member"}</i></span><span>{session.user.email}<button onClick={signOut}>Salir</button></span></div>
+    <div className="insurance-session-bar"><span><b>{organization?.name || "PRI Insurance"}</b><i>{organization?.role || "member"}</i></span><span className="insurance-session-account"><b>{session.user.email}</b><button type="button" className="insurance-session-signout" onClick={signOut} disabled={busy}>Cerrar sesión</button></span></div>
     <App organization={organization} session={session} />
   </div>;
 }
