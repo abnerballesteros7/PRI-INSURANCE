@@ -142,12 +142,7 @@ export async function onRequestPost({ request, env }) {
       billingByCurrency[currency].billed += Number(r.amount_due||0);
       if (r.due_date && r.due_date < new Date().toISOString().slice(0,10) && !["paid","cancelled"].includes(r.status)) billingByCurrency[currency].overdue += Number(r.amount_due||0);
     }
-    for (const p of payments) {
-      const currency=String(p.currency_code||"USD").trim();
-      billingByCurrency[currency] ||= { billed:0, paid:0, outstanding:0, overdue:0 };
-      billingByCurrency[currency].paid += Number(p.amount||0);
-    }
-    for (const [currency,totals] of Object.entries(billingByCurrency)) totals.outstanding=Math.max(0,totals.billed-totals.paid);
+    // Payment rows do not carry currency; avoid assigning a currency without joining its receivable.\n    for (const [currency,totals] of Object.entries(billingByCurrency)) totals.outstanding=Math.max(0,totals.billed);
     summary.products={records:rowsFor("insurance_products").length,byStatus:countBy(rowsFor("insurance_products"),"status"),byLine:countBy(rowsFor("insurance_products"),"line_of_business")};
     summary.policyholders={records:rowsFor("policyholders").length,byStatus:countBy(rowsFor("policyholders"),"status"),byType:countBy(rowsFor("policyholders"),"party_type")};
     summary.branches={records:rowsFor("branches").length,byStatus:countBy(rowsFor("branches"),"status"),byProvince:countBy(rowsFor("branches"),"province")};
