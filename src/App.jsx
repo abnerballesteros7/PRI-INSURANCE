@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./lib/supabase.js";
+import { activatePriCoreModule } from "./core/pri-core.js";
 import PoliciesPage from "./PoliciesPage.jsx";
 import ClaimsPage from "./ClaimsPage.jsx";
 import PolicyholdersPage from "./PolicyholdersPage.jsx";
@@ -29,7 +30,7 @@ import {
   PieChart, Pie, Cell
 } from "recharts";
 
-const nav = [
+const CORE_MODULE_IDS = {\n  "Panel principal":"dashboard","Inteligencia":"intelligence","PRI AI":"pri_ai","Pólizas":"policies","Productos":"products","Siniestros":"claims","Reclamaciones":"reclamations","Documentos":"documents","Solicitudes":"applications","Renovaciones":"renewals","Cobros y pagos":"premium_billing","Asegurados":"policyholders","Riesgos y activos":"risks_assets","Sucursales":"branches","SLA y rendimiento":"sla","Reportes":"reports","Auditoría":"audit"\n};\n\nconst nav = [
   { label: "GENERAL", items: [
     ["Panel principal", LayoutDashboard], ["Inteligencia", Sparkles], ["PRI AI", BrainCircuit]
   ]},
@@ -79,7 +80,7 @@ export default function App({ organization, session }) {
   const [panamaClock, setPanamaClock] = useState(Date.now());
   const normalizedRole = String(organization?.role || "").trim().toLowerCase();
   const canViewAudit = ["owner", "manager", "analyst", "propietario", "gerente", "analista"].includes(normalizedRole);
-  useEffect(() => { const timer = window.setInterval(() => setPanamaClock(Date.now()), 60000); return () => window.clearInterval(timer); }, []);
+  useEffect(() => { const timer = window.setInterval(() => setPanamaClock(Date.now()), 60000); return () => window.clearInterval(timer); }, []);\n  useEffect(() => { activatePriCoreModule(CORE_MODULE_IDS[active], { organizationId: organization?.id, userId: session?.user?.id, role: organization?.role }); }, [active, organization?.id, organization?.role, session?.user?.id]);
   useEffect(() => {
     let active = true;
     const loadRegisteredUser = async () => {
@@ -140,7 +141,7 @@ export default function App({ organization, session }) {
         </div>
       </header>
       {notifications && <div className="notification-pop"><b>Notificaciones</b><p>No tienes notificaciones nuevas.</p></div>}
-      <div className="content">
+      <div className="content" data-pri-core-module={CORE_MODULE_IDS[active] || "unregistered"} data-pri-core-status="connected">
         <div className="welcome-row">
           <div><div className="eyebrow"><span className="live-dot"/> CENTRO DE CONTROL · PRI INSURANCE</div><h1>{greeting}, <span>{firstName}</span>.</h1><p>{dashboard ? "Visión general del rendimiento y las operaciones de tu aseguradora." : active === "Pólizas" ? "Gestión operativa de pólizas, productos y asegurados de tu organización." : active === "Productos" ? "Administración del catálogo de productos y ramos de seguros." : active === "Reclamaciones" ? "Evaluación, seguimiento y resolución de reclamaciones." : active === "Documentos" ? "Repositorio privado de expedientes y archivos de la aseguradora." : active === "Siniestros" ? "Registro, evaluación y seguimiento de siniestros de tu organización." : active === "Solicitudes" ? "Recepción, evaluación y seguimiento de solicitudes de seguros." : active === "Reportes" ? "Informes operativos basados en los registros reales de tu organización." : active === "Riesgos y activos" ? "Inventario de activos y evaluación de riesgos de tu organización." : active === "SLA y rendimiento" ? "Seguimiento de antigüedad, carga de trabajo y tiempos de resolución." : active === "Inteligencia" ? "Análisis de cartera, exposición, siniestros y riesgos de tu organización." : active === "Sucursales" ? "Administración de oficinas y puntos de operación de tu aseguradora." : active === "Auditoría" ? "Trazabilidad de las acciones realizadas en tu organización." : active === "Renovaciones" ? "Seguimiento de pólizas próximas a vencer y vencimientos pendientes." : active === "Cobros y pagos" ? "Control de primas por cobrar, vencimientos y pagos recibidos." : active === "PRI AI" ? "Asistente analítico de seguros conectado a los datos autorizados de tu organización." : `Vista de ${active.toLowerCase()} · módulo en preparación.`}</p></div>
           <div className="welcome-actions"><time className="date-button" dateTime={panamaDateTime}><CalendarDays size={16}/> {longPanamaDate}</time><button className="primary-button" onClick={()=>setActive("Reportes")}><FileBarChart2 size={16}/> Generar reporte</button></div>
