@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "./lib/supabase.js";
 import PoliciesPage from "./PoliciesPage.jsx";
 import ClaimsPage from "./ClaimsPage.jsx";
 import PolicyholdersPage from "./PolicyholdersPage.jsx";
@@ -64,6 +65,24 @@ export default function App({ organization, session }) {
   const [query, setQuery] = useState("");
   const [period, setPeriod] = useState("Últimos 6 meses");
   const [notifications, setNotifications] = useState(false);
+  const [registeredUser, setRegisteredUser] = useState(null);
+  useEffect(() => {
+    let active = true;
+    const loadRegisteredUser = async () => {
+      const user = session?.user;
+      if (!user?.id) { setRegisteredUser(null); return; }
+      const { data } = await supabase.from("profiles").select("full_name,avatar_url").eq("id", user.id).maybeSingle();
+      if (!active) return;
+      const metadata = user.user_metadata || {};
+      const fullName = data?.full_name || metadata.full_name || metadata.name || metadata.display_name || user.email?.split("@")[0] || "Usuario";
+      setRegisteredUser({ name: fullName, email: user.email || "", avatar: data?.avatar_url || metadata.avatar_url || "", role: organization?.role || "employee" });
+    };
+    loadRegisteredUser();
+    return () => { active = false; };
+  }, [session?.user?.id, session?.user?.email, organization?.role]);
+  const registeredName = registeredUser?.name || session?.user?.user_metadata?.full_name || session?.user?.user_metadata?.name || session?.user?.email?.split("@")[0] || "Usuario";
+  const registeredInitials = registeredName.split(/\\s+/).filter(Boolean).slice(0,2).map(part => part[0]?.toUpperCase()).join("") || "U";
+  const roleLabels = { owner: "Propietario", manager: "Gerente", analyst: "Analista", employee: "Colaborador" };
   const dashboard = active === "Panel principal";
   return <div className="app-shell">
     <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
@@ -83,7 +102,7 @@ export default function App({ organization, session }) {
       </nav>
       <div className="sidebar-bottom">
         <button className="nav-item"><CircleHelp size={17}/><span>Centro de ayuda</span></button>
-        <div className="user-card"><div className="avatar">AD</div><div><b>Administrador</b><small>{organization?.role === "owner" ? "Propietario" : organization?.role || "Miembro"}</small></div><MoreHorizontal size={18}/></div>
+        <div className="user-card"><div className="avatar">{registeredInitials}</div><div><b>{registeredName}</b><small>{roleLabels[registeredUser?.role || organization?.role] || "Miembro"}</small></div><MoreHorizontal size={18}/></div>
       </div>
     </aside>
     {sidebarOpen && <button className="scrim" onClick={() => setSidebarOpen(false)} aria-label="Cerrar menú"/>}
@@ -94,7 +113,7 @@ export default function App({ organization, session }) {
         <div className="top-actions">
           <div className="search-box"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar en la plataforma..."/><kbd>⌘ K</kbd></div>
           <button className="icon-button" onClick={()=>setNotifications(!notifications)}><Bell size={18}/><i/></button>
-          <div className="top-avatar">AD</div>
+          <div className="top-avatar" title={registeredName}>{registeredInitials}</div>
         </div>
       </header>
       {notifications && <div className="notification-pop"><b>Notificaciones</b><p>No tienes notificaciones nuevas.</p></div>}
