@@ -46,7 +46,7 @@ export default function SlaPerformancePage({organizationId}) {
  const oldest=[...open].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)).slice(0,8);
  const maxBucket=Math.max(1,...buckets.map(x=>x[1]));
  return <section className="policies-page">
-  <div className="policies-heading"><div><span className="policies-eyebrow"><Activity size={14}/> CONTROL OPERATIVO</span><h2>SLA y rendimiento</h2><p>Seguimiento de antigüedad, carga de trabajo y tiempos de resolución con datos registrados.</p></div><button className="policies-refresh" onClick={load} disabled={loading}><RefreshCw size={16}/> Actualizar</button></div>
+  <div className="policies-heading"><div><span className="policies-eyebrow"><Activity size={14}/> CONTROL OPERATIVO</span><h2>SLA y rendimiento</h2><p>Seguimiento de antigüedad, carga de trabajo y tiempos de resolución con datos registrados.</p></div><button type="button" className="policies-refresh" onClick={() => void load()} disabled={loading}><RefreshCw size={16}/> Actualizar</button></div>
   <div className="policies-toolbar"><select value={period} onChange={e=>setPeriod(e.target.value)}><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="365">Últimos 12 meses</option><option value="all">Todo el historial</option></select><span className="sla-updated">{updated?"Actualizado "+updated.toLocaleTimeString("es-PA",{hour:"2-digit",minute:"2-digit"}):" "}</span></div>
   {error&&<div className="policies-error">{error}</div>}
   {loading?<div className="policies-empty">Calculando indicadores operativos…</div>:<>
