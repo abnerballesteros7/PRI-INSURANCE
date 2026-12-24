@@ -6,14 +6,15 @@ const STATES = [["reported","Reportado"],["under_review","En revisión"],["inves
 const PRIORITIES = [["low","Baja"],["normal","Normal"],["high","Alta"],["urgent","Urgente"]];
 const TYPES = ["Automóvil","Salud","Vida","Daños materiales","Responsabilidad civil","Incendio","Robo","Otro"];
 const money = (v,c="USD") => new Intl.NumberFormat("es-PA",{style:"currency",currency:c,maximumFractionDigits:2}).format(Number(v||0));
-const dateLabel = v => v ? new Date(v+"T12:00:00").toLocaleDateString("es-PA",{day:"2-digit",month:"short",year:"numeric"}) : "—";
+const localDateInput = () => { const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"); };
+const dateLabel = v => { if(!v)return "—"; const [y,m,d]=v.slice(0,10).split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString("es-PA",{day:"2-digit",month:"short",year:"numeric"}); };
 const personName = p => p?.party_type==="company" ? p.legal_name : [p?.first_name,p?.last_name].filter(Boolean).join(" ");
 
 export default function ClaimsPage({organizationId,userId}) {
  const [rows,setRows]=useState([]),[policies,setPolicies]=useState([]),[holders,setHolders]=useState([]);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [search,setSearch]=useState(""),[filter,setFilter]=useState("all"),[modal,setModal]=useState(false),[editing,setEditing]=useState(null),[events,setEvents]=useState([]);
- const empty={claim_number:"",policy_id:"",policyholder_id:"",incident_date:new Date().toISOString().slice(0,10),claim_type:"Automóvil",description:"",status:"reported",priority:"normal",claimed_amount:"0",reserved_amount:"0",approved_amount:"0",currency_code:"USD"};
+ const empty={claim_number:"",policy_id:"",policyholder_id:"",incident_date:localDateInput(),claim_type:"Automóvil",description:"",status:"reported",priority:"normal",claimed_amount:"0",reserved_amount:"0",approved_amount:"0",currency_code:"USD"};
  const [form,setForm]=useState(empty);
  const load=useCallback(async()=>{
   if(!organizationId)return;setLoading(true);setError("");
@@ -29,7 +30,7 @@ export default function ClaimsPage({organizationId,userId}) {
  },[organizationId]);
  useEffect(()=>{load();},[load]);
  const visible=useMemo(()=>rows.filter(r=>(filter==="all"||r.status===filter)&&[r.claim_number,r.claim_type,r.description,personName(r.policyholders),r.policies?.policy_number].join(" ").toLowerCase().includes(search.toLowerCase())),[rows,filter,search]);
- const openNew=()=>{setEditing(null);setForm({...empty,claim_number:"SIN-"+new Date().getFullYear()+"-"+String(Date.now()).slice(-6)});setEvents([]);setError("");setModal(true);};
+ const openNew=()=>{setEditing(null);setForm({...empty,claim_number:"SIN-"+new Date().getFullYear()+"-"+String(Date.now()).slice(-6),incident_date:localDateInput()});setEvents([]);setError("");setModal(true);};
  const openEdit=async r=>{setEditing(r);setForm({claim_number:r.claim_number,policy_id:r.policy_id,policyholder_id:r.policyholder_id,incident_date:r.incident_date,claim_type:r.claim_type,description:r.description,status:r.status,priority:r.priority,claimed_amount:String(r.claimed_amount),reserved_amount:String(r.reserved_amount),approved_amount:String(r.approved_amount),currency_code:r.currency_code||"USD"});setError("");setModal(true);const e=await supabase.from("claim_events").select("id,event_type,description,previous_status,new_status,occurred_at").eq("organization_id",organizationId).eq("claim_id",r.id).order("occurred_at",{ascending:false});setEvents(e.data||[]);};
  const save=async e=>{
   e.preventDefault();setBusy(true);setError("");
@@ -70,8 +71,8 @@ export default function ClaimsPage({organizationId,userId}) {
     <label>Fecha del evento<input type="date" required value={form.incident_date} onChange={e=>setForm({...form,incident_date:e.target.value})}/></label>
     <label>Tipo de siniestro<select value={form.claim_type} onChange={e=>setForm({...form,claim_type:e.target.value})}>{TYPES.map(t=><option key={t}>{t}</option>)}</select></label>
     <label>Prioridad<select value={form.priority} onChange={e=>setForm({...form,priority:e.target.value})}>{PRIORITIES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
-    <label>Monto reclamado<input type="number" min="0" step="0.01" required value={form.claimed_amount} onChange={e=>setForm({...form,claimed_amount:e.target.value})}/></label>
-    <label>Reserva<input type="number" min="0" step="0.01" value={form.reserved_amount} onChange={e=>setForm({...form,reserved_amount:e.target.value})}/></label>
+    <label>Monto reclamado<input type="number" min="0" step="0.01" required value={form.claimed_amount} onChange={e=>setForm({...form,claimed_amount:e.target.value})}/><small>Introduce el importe sin separador de miles. Ejemplo: 1500.00</small></label>
+    <label>Reserva<input type="number" min="0" step="0.01" value={form.reserved_amount} onChange={e=>setForm({...form,reserved_amount:e.target.value})}/><small>Ejemplo: 1500.00</small></label>
     <label>Monto aprobado<input type="number" min="0" step="0.01" value={form.approved_amount} onChange={e=>setForm({...form,approved_amount:e.target.value})}/></label>
     <label>Moneda<select value={form.currency_code} onChange={e=>setForm({...form,currency_code:e.target.value})}><option value="USD">USD · Dólar</option><option value="PAB">PAB · Balboa</option></select></label>
     <label className="policy-form-wide">Descripción del evento<textarea required rows="4" value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Describe lo ocurrido y los daños reportados…"/></label>
