@@ -79,6 +79,46 @@ export function publishPriCoreChange(domain, action, entity = {}) {
   return emitPriCoreEvent("core.data.changed", { domain, action, entity });
 }
 
+const TABLE_DOMAINS = {
+  policies:"policies", claims:"claims", claim_events:"claims",
+  insurance_applications:"applications", insurance_products:"products",
+  policyholders:"customers", insurance_assets:"assets",
+  insurance_risk_assessments:"risks", branches:"branches",
+  documents:"documents", insurance_premium_receivables:"billing",
+  insurance_premium_payments:"billing", audit_logs:"governance"
+};
+
+export function connectPriCoreRealtime(supabase, organizationId) {
+  if (!supabase || !organizationId || typeof supabase.channel !== "function") return () => {};
+  const channel = supabase.channel("pri-core-org-" + organizationId);
+  for (const [table,domain] of Object.entries(TABLE_DOMAINS)) {
+    channel.on("postgres_changes", {
+      event:"*", schema:"public", table,
+      filter:"organization_id=eq." + organizationId
+    }, payload => {
+      const action = String(payload.eventType || "change").toLowerCase();
+      const record = payload.new || payload.old || {};
+      emitPriCoreEvent("core.data.changed", {
+        domain, action, table,
+        entity: { id:record.id || null },
+        changedAt:new Date().toISOString()
+      });
+    });
+  }
+  channel.subscribe(status => {
+    emitPriCoreEvent("core.realtime.status", { status });
+  });
+  return () => { try { supabase.removeChannel(channel); } catch {} };
+}
+
+export function getPriCoreContext() {
+  return {
+    active:{...activeContext},
+    visitedModuleIds:[...(visited.get(activeContext.organizationId || "session") || [])],
+    recentEvents:recentEvents.slice(-20)
+  };
+}
+
 export function getPriCoreModule(moduleId) {
   return MODULES.find(item => item.id === moduleId) || null;
 }
