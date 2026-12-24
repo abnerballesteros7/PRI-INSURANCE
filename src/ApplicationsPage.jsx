@@ -40,7 +40,7 @@ export default function ApplicationsPage({organizationId,userId,role}) {
  };
  const save=async e=>{
   e.preventDefault();if(!canManage)return;
-  if(!products.some(p=>p.id===form.product_id)){setError("Selecciona un producto activo.");return;}
+  if(!products.some(p=>p.id===form.product_id&&p.status==="active")){setError("Selecciona un producto activo.");return;}
   setBusy(true);setError("");
   const stamp=Date.now().toString().slice(-8);
   const payload={organization_id:organizationId,request_number:"SOL-"+new Date().getFullYear()+"-"+stamp,
@@ -64,7 +64,7 @@ export default function ApplicationsPage({organizationId,userId,role}) {
   setBusy(false);setDetail(null);setNotice("Estado de la solicitud actualizado.");await load();
  };
  const stateLabel=s=>STATES.find(x=>x[0]===s)?.[1]||s;
- return <section className="policies-page">
+ return <section className="policies-page applications-page">
   <div className="policies-heading"><div><span className="policies-eyebrow"><BriefcaseBusiness size={14}/> SUSCRIPCIÓN Y NUEVOS NEGOCIOS</span><h2>Solicitudes de seguro</h2><p>Registra solicitudes, consulta el expediente y gestiona su evaluación hasta la decisión.</p></div>{canManage&&<button className="policies-primary" onClick={openNew}><Plus size={16}/> Nueva solicitud</button>}</div>
   <div className="policies-stats">
    <div><span><BriefcaseBusiness size={17}/></span><small>Total de solicitudes</small><strong>{counts.total}</strong></div>
@@ -82,7 +82,7 @@ export default function ApplicationsPage({organizationId,userId,role}) {
   <div className="policies-footnote">Las solicitudes no emiten pólizas automáticamente. La aprobación registra la decisión; la emisión se realiza posteriormente desde Pólizas.</div>
   {modal&&<div className="policy-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setModal(false);}}><div className="policy-modal"><div className="policy-modal-head"><div><span>PRI INSURANCE · NUEVO NEGOCIO</span><h3>Nueva solicitud de seguro</h3></div><button type="button" onClick={()=>setModal(false)}><X size={18}/></button></div>
    <form className="policy-form" onSubmit={save}><div className="policy-form-grid">
-    <label className="policy-form-wide">Producto de seguro<select required value={form.product_id} onChange={e=>setForm({...form,product_id:e.target.value})}><option value="">Selecciona un producto activo</option>{products.map(p=><option key={p.id} value={p.id}>{p.code} · {p.name}</option>)}</select></label>
+    <label className="policy-form-wide">Producto de seguro<select required value={form.product_id} onChange={e=>setForm({...form,product_id:e.target.value})}><option value="">Selecciona un producto activo</option>{products.filter(p=>p.status==="active").map(p=><option key={p.id} value={p.id}>{p.code} · {p.name}</option>)}</select></label>
     <label className="policy-form-wide">Vincular asegurado existente (opcional)<select value={form.policyholder_id} onChange={e=>selectHolder(e.target.value)}><option value="">Solicitante nuevo / no vinculado</option>{holders.map(h=><option key={h.id} value={h.id}>{holderName(h)}{h.identification_number?" · "+h.identification_number:""}</option>)}</select></label>
     <label className="policy-form-wide">Nombre del solicitante<input required minLength="2" maxLength="200" value={form.applicant_name} onChange={e=>setForm({...form,applicant_name:e.target.value})}/></label>
     <label>Identificación<input maxLength="80" value={form.applicant_identification} onChange={e=>setForm({...form,applicant_identification:e.target.value})}/></label>
@@ -95,7 +95,7 @@ export default function ApplicationsPage({organizationId,userId,role}) {
     <label className="policy-form-wide">Cobertura solicitada<input maxLength="1000" value={form.requested_coverage} onChange={e=>setForm({...form,requested_coverage:e.target.value})} placeholder="Describe brevemente la cobertura requerida"/></label>
     <label className="policy-form-wide">Observaciones<textarea rows="3" maxLength="3000" value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})}/></label>
    </div>{error&&<div className="policies-error"><AlertCircle size={15}/>{error}</div>}
-   <div className="policy-modal-actions"><button type="button" className="policy-secondary" onClick={()=>setModal(false)}>Cancelar</button><button className="policies-primary" disabled={busy||!products.length}>{busy?"Guardando…":"Registrar solicitud"}</button></div></form>
+   <div className="policy-modal-actions"><button type="button" className="policy-secondary" onClick={()=>setModal(false)}>Cancelar</button><button className="policies-primary" disabled={busy||!products.some(p=>p.status==="active")}>{busy?"Guardando…":"Registrar solicitud"}</button></div></form>
   </div></div>}
   {detail&&<div className="policy-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setDetail(null);}}><div className="policy-modal"><div className="policy-modal-head"><div><span>EXPEDIENTE · {detail.request_number}</span><h3>{detail.applicant_name}</h3></div><button type="button" onClick={()=>setDetail(null)}><X size={18}/></button></div>
    <div className="application-detail-grid">
