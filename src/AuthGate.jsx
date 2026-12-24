@@ -7,34 +7,63 @@ const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
 
 function SecurityVerification({ siteKey, onToken, resetKey }) {
   const container = useRef(null);
+  const [widgetError, setWidgetError] = useState("");
   useEffect(() => {
     if (!siteKey || !container.current) return;
     let widgetId = null;
     let cancelled = false;
+    let script = null;
     const render = () => {
-      if (cancelled || !container.current || !window.turnstile) return;
-      container.current.innerHTML = "";
-      widgetId = window.turnstile.render(container.current, {
-        sitekey: siteKey, theme: "dark", size: "flexible",
-        callback: token => onToken(token),
-        "expired-callback": () => onToken(""),
-        "error-callback": () => onToken("")
-      });
+      if (cancelled || !container.current || !window.turnstile || widgetId !== null) return;
+      try {
+        container.current.innerHTML = "";
+        widgetId = window.turnstile.render(container.current, {
+          sitekey: siteKey,
+          theme: "dark",
+          size: "normal",
+          callback: token => { setWidgetError(""); onToken(token); },
+          "expired-callback": () => onToken(""),
+          "error-callback": () => {
+            onToken("");
+            setWidgetError("No se pudo cargar la verificación. Recarga la página e inténtalo de nuevo.");
+          },
+          "timeout-callback": () => onToken("")
+        });
+        setWidgetError("");
+      } catch (error) {
+        setWidgetError("No se pudo inicializar la verificación de seguridad. Comprueba la configuración de Turnstile para este dominio.");
+      }
     };
-    if (window.turnstile) render();
-    else {
-      let script = document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]');
+    if (window.turnstile) {
+      render();
+    } else {
+      script = document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]');
       if (!script) {
         script = document.createElement("script");
         script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-        script.async = true; script.defer = true; document.head.appendChild(script);
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
       }
       script.addEventListener("load", render);
+      script.addEventListener("error", () => {
+        if (!cancelled) setWidgetError("No se pudo conectar con Cloudflare Turnstile. Revisa tu conexión e inténtalo de nuevo.");
+      });
+      // If another part of the page loaded the API between the initial check and listener registration.
+      if (window.turnstile) render();
     }
-    return () => { cancelled = true; if (widgetId !== null && window.turnstile) window.turnstile.remove(widgetId); };
+    return () => {
+      cancelled = true;
+      if (script) script.removeEventListener("load", render);
+      if (widgetId !== null && window.turnstile) window.turnstile.remove(widgetId);
+    };
   }, [siteKey, onToken, resetKey]);
-  if (!siteKey) return <div className="insurance-verification-notice">La verificación de seguridad se activará al configurar la clave pública de Turnstile para este dominio.</div>;
-  return <div className="insurance-verification"><p>VERIFICACIÓN DE SEGURIDAD</p><div ref={container}/><small>Protección de acceso mediante Cloudflare Turnstile.</small></div>;
+  if (!siteKey) return <div className="insurance-verification-notice">La verificación de seguridad no está configurada para este dominio.</div>;
+  return <div className="insurance-verification">
+    <p>VERIFICACIÓN DE SEGURIDAD</p>
+    <div className="insurance-turnstile-frame" ref={container} aria-live="polite" />
+    {widgetError ? <small className="insurance-turnstile-error" role="alert">{widgetError}</small> : <small>Protección de acceso mediante Cloudflare Turnstile.</small>}
+  </div>;
 }
 
 export default function AuthGate() {
