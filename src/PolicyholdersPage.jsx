@@ -17,7 +17,7 @@ export default function PolicyholdersPage({organizationId}){
  const [modal,setModal]=useState(false),[editing,setEditing]=useState(null),[form,setForm]=useState(EMPTY);
 
  const load=useCallback(async()=>{
-  if(!organizationId)return;
+  if(!organizationId){setLoading(false);return;}
   setLoading(true);setError("");
   const [h,p]=await Promise.all([
    supabase.from("policyholders").select("id,organization_id,party_type,first_name,last_name,legal_name,identification_type,identification_number,birth_date,email,phone,address,city,province,country_code,status,created_at").eq("organization_id",organizationId).order("created_at",{ascending:false}),
