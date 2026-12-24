@@ -33,7 +33,8 @@ begin
   end if;
 
   if v_org is null then
-    return case when tg_op = 'DELETE' then old else new end;
+    if tg_op = 'DELETE' then return old; end if;
+    return new;
   end if;
 
   -- Authenticated writes must come from an active member of this organization.
@@ -45,7 +46,8 @@ begin
       and m.user_id = v_actor
       and m.status = 'active'
   ) then
-    return case when tg_op = 'DELETE' then old else new end;
+    if tg_op = 'DELETE' then return old; end if;
+    return new;
   end if;
 
   v_entity_id := nullif(v_row ->> 'id', '')::uuid;
@@ -88,7 +90,8 @@ begin
     jsonb_build_object('changed_fields', v_changed_fields)
   );
 
-  return case when tg_op = 'DELETE' then old else new end;
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
 end;
 $$;
 
