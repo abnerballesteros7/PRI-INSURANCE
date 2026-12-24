@@ -102,15 +102,62 @@ export async function onRequestPost({ request, env }) {
 
     const scoped = (table, columns) => "/rest/v1/" + table + "?select=" + encodeURIComponent(columns) +
       "&organization_id=eq." + organizationId + "&limit=" + MAX_ROWS;
-    const paths = [
-      scoped("policies", "status,premium_amount,insured_value,currency_code,end_date"),
-      scoped("claims", "status,priority,claimed_amount,reserved_amount,approved_amount,currency_code"),
-      scoped("insurance_applications", "status,insured_value,estimated_premium,currency_code"),
-      scoped("insurance_assets", "status,asset_type,insured_value,currency_code"),
-      scoped("insurance_risk_assessments", "status,risk_level,risk_category,next_review_date")
+        const optionalScoped = async (table, columns) => {
+      try {
+        const data = await supabaseGet(base, key, token, scoped(table, columns));
+        return { available:true, rows:Array.isArray(data)?data:[] };
+      } catch {
+        return { available:false, rows:[] };
+      }
+    };
+    const definitions = [
+      ["policies","status,premium_amount,insured_value,currency_code,end_date"],
+      ["claims","status,priority,claimed_amount,reserved_amount,approved_amount,currency_code,created_at,closed_at"],
+      ["insurance_applications","status,insured_value,estimated_premium,currency_code,created_at,updated_at"],
+      ["insurance_assets","status,asset_type,insured_value,currency_code"],
+      ["insurance_risk_assessments","status,risk_level,risk_category,next_review_date"],
+      ["insurance_products","status,line_of_business"],
+      ["policyholders","status,party_type,created_at"],
+      ["branches","status,province"],
+      ["documents","document_type,mime_type,file_size_bytes,created_at"],
+      ["insurance_premium_receivables","status,amount_due,currency_code,due_date"],
+      ["insurance_premium_payments","amount,payment_date"],
+      ["claim_events","created_at"],
+      ["audit_logs","created_at,action,entity_type"]
     ];
-    const rows = await Promise.all(paths.map(path => supabaseGet(base, key, token, path)));
-    const summary = summarize(rows);
+    const loaded = await Promise.all(definitions.map(([table,columns])=>optionalScoped(table,columns)));
+    const byTable = Object.fromEntries(definitions.map(([table],i)=>[table,loaded[i]]));
+    const rowsFor = table => byTable[table].rows;
+    const summary = summarize([
+      rowsFor("policies"),rowsFor("claims"),rowsFor("insurance_applications"),
+      rowsFor("insurance_assets"),rowsFor("insurance_risk_assessments"),
+      rowsFor("insurance_premium_receivables"),rowsFor("insurance_premium_payments")
+    ]);
+    const receivables = rowsFor("insurance_premium_receivables");
+    const payments = rowsFor("insurance_premium_payments");
+    const billingByCurrency = {};
+    for (const r of receivables) {
+      const currency=String(r.currency_code||"USD").trim();
+      billingByCurrency[currency] ||= { billed:0, paid:0, outstanding:0, overdue:0 };
+      billingByCurrency[currency].billed += Number(r.amount_due||0);
+      if (r.due_date && r.due_date < new Date().toISOString().slice(0,10) && !["paid","cancelled"].includes(r.status)) billingByCurrency[currency].overdue += Number(r.amount_due||0);
+    }
+    for (const p of payments) {
+      const currency=String(p.currency_code||"USD").trim();
+      billingByCurrency[currency] ||= { billed:0, paid:0, outstanding:0, overdue:0 };
+      billingByCurrency[currency].paid += Number(p.amount||0);
+    }
+    for (const [currency,totals] of Object.entries(billingByCurrency)) totals.outstanding=Math.max(0,totals.billed-totals.paid);
+    summary.products={records:rowsFor("insurance_products").length,byStatus:countBy(rowsFor("insurance_products"),"status"),byLine:countBy(rowsFor("insurance_products"),"line_of_business")};
+    summary.policyholders={records:rowsFor("policyholders").length,byStatus:countBy(rowsFor("policyholders"),"status"),byType:countBy(rowsFor("policyholders"),"party_type")};
+    summary.branches={records:rowsFor("branches").length,byStatus:countBy(rowsFor("branches"),"status"),byProvince:countBy(rowsFor("branches"),"province")};
+    summary.documents={records:rowsFor("documents").length,byType:countBy(rowsFor("documents"),"document_type"),totalBytes:rowsFor("documents").reduce((n,x)=>n+Number(x.file_size_bytes||0),0)};
+    summary.billing={receivables:receivables.length,payments:payments.length,byCurrency:billingByCurrency};
+    summary.operations={claimEvents:rowsFor("claim_events").length,auditEvents:rowsFor("audit_logs").length};
+    summary.sla={openClaims:rowsFor("claims").filter(x=>!["settled","closed","rejected"].includes(x.status)).length,claimsOver7Days:rowsFor("claims").filter(x=>!["settled","closed","rejected"].includes(x.status)&&x.created_at&&Date.now()-new Date(x.created_at).getTime()>7*86400000).length,pendingApplications:rowsFor("insurance_applications").filter(x=>["received","under_review"].includes(x.status)).length};
+    summary.availability=Object.fromEntries(definitions.map(([table],i)=>[table,loaded[i].available]));
+    summary.notes.push("Se consultan dominios de pólizas, siniestros, reclamaciones, productos, asegurados, solicitudes, documentos, renovaciones, cobros, riesgos, activos, sucursales, SLA, reportes y auditoría.");
+    const moduleContext = String(body.activeModule || "pri_ai").slice(0,64);
     const history = Array.isArray(body.history) ? body.history.slice(-8).map(item => ({
       role: item?.role === "assistant" ? "assistant" : "user",
       content: String(item?.content || "").slice(0, 2400)
@@ -155,7 +202,7 @@ export async function onRequestPost({ request, env }) {
       }));
       return json({ error: "Workers AI respondió sin texto utilizable. Reintenta en unos segundos." }, 502);
     }
-    return json({ reply: reply.trim(), model: MODEL, sources: ["Pólizas", "Siniestros", "Solicitudes", "Riesgos y activos", "Cobros y pagos"], scope: "Organización activa · solo lectura" });
+    return json({ reply: reply.trim(), model: MODEL, sources: ["Pólizas","Siniestros","Reclamaciones","Productos","Asegurados","Solicitudes","Documentos","Renovaciones","Cobros y pagos","Riesgos y activos","Sucursales","SLA","Reportes","Auditoría","PRI Core"], scope: "Organización activa · solo lectura" });
   } catch (error) {
     console.error("PRI_AI_FUNCTION_ERROR", error?.name || "Error", error?.message || "unknown");
     return json({ error: "PRI AI no pudo completar la consulta. Revisa los registros de Pages Functions con el identificador PRI_AI_FUNCTION_ERROR." }, 500);
