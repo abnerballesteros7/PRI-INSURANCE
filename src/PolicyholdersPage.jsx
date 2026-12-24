@@ -38,12 +38,19 @@ export default function PolicyholdersPage({organizationId}){
  const openEdit=r=>{setEditing(r);setForm({...EMPTY,...r,birth_date:r.birth_date||""});setError("");setNotice("");setModal(true);};
  const save=async e=>{
   e.preventDefault();setBusy(true);setError("");
-  const payload={...form,organization_id:organizationId};
-  if(payload.party_type==="person")payload.legal_name=null;
-  else {payload.first_name=null;payload.last_name=null;payload.birth_date=null;}
-  if(!payload.birth_date)payload.birth_date=null;
-  Object.keys(payload).forEach(k=>{if(typeof payload[k]==="string"&&payload[k]==="")payload[k]=null;});
-  payload.organization_id=organizationId;
+  const payload={
+   organization_id:organizationId,party_type:form.party_type,
+   first_name:form.party_type==="person"?(form.first_name||"").trim()||null:null,
+   last_name:form.party_type==="person"?(form.last_name||"").trim()||null:null,
+   legal_name:form.party_type==="company"?(form.legal_name||"").trim()||null:null,
+   identification_type:(form.identification_type||"").trim()||null,
+   identification_number:(form.identification_number||"").trim()||null,
+   birth_date:form.party_type==="person"?(form.birth_date||null):null,
+   email:(form.email||"").trim()||null,phone:(form.phone||"").trim()||null,
+   address:(form.address||"").trim()||null,city:(form.city||"").trim()||null,
+   province:(form.province||"").trim()||null,country_code:(form.country_code||"PA").trim().toUpperCase()||"PA",
+   status:form.status
+  };
   const result=editing
    ?await supabase.from("policyholders").update(payload).eq("id",editing.id).eq("organization_id",organizationId).select("id").single()
    :await supabase.from("policyholders").insert(payload).select("id").single();
