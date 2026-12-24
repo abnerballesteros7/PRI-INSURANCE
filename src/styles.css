@@ -25,3 +25,21 @@
 .policy-row-action{display:grid;place-items:center;width:29px;height:29px;border:1px solid #30445b;border-radius:6px;background:#17283c;color:#9eb2c8}
 .policy-row-action:hover{border-color:#55c5b4;color:#75d9ca}
 @media(max-width:760px){.application-detail-grid{grid-template-columns:1fr}.application-detail-wide{grid-column:auto}}
+
+/* Insurance assets and risk matrix */
+.policies-tabs{display:flex;gap:8px;border-bottom:1px solid #26384e}
+.policies-tabs button{border:0;border-bottom:2px solid transparent;background:transparent;color:#8798ad;padding:10px 14px;font-size:12px;font-weight:700}
+.policies-tabs button.active{color:#76d8c8;border-bottom-color:#55bfae}
+.row-actions{display:flex;justify-content:flex-end;gap:5px}
+.row-actions button{width:29px;height:29px;display:grid;place-items:center;border:1px solid #2b3e55;background:#14243a;color:#9aacc1;border-radius:6px}
+.row-actions button:hover{color:#75d7c7;border-color:#4c827b}
+.risk-pill{display:inline-block;border-radius:5px;padding:5px 8px;font-size:10px;font-weight:800;white-space:nowrap}
+.risk-critical{background:#482b32;color:#f19a9a}
+.risk-high{background:#473528;color:#efb477}
+.risk-moderate{background:#3d3b2a;color:#e5d18a}
+.risk-low{background:#1e3b36;color:#7bd4b7}
+.risk-score-preview{grid-column:1/-1;display:flex;flex-direction:column;gap:5px;padding:12px 14px;border:1px solid #31504e;background:#17343a;border-radius:7px}
+.risk-score-preview small{font-size:9px;letter-spacing:1px;color:#8bbab4;font-weight:800}
+.risk-score-preview b{font-size:15px;color:#e3f2ef}
+.policy-modal-actions{display:flex;justify-content:flex-end;gap:8px;padding:0 20px 18px}
+@media(max-width:760px){.policies-tabs button{flex:1;padding:10px 5px;font-size:10.8px}.risk-score-preview{grid-column:auto}.policy-modal-actions{padding:0 14px 14px}}
