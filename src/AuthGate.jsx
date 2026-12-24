@@ -306,8 +306,8 @@ export default function AuthGate() {
       <div className="insurance-auth-card">
         <div className="insurance-login-card-mark">PRI<span>·</span></div>
         <p className="insurance-kicker">ACCESO A LA PLATAFORMA</p>
-        <h2>{mode === "signin" ? "Bienvenido de nuevo" : "Crea tu cuenta"}</h2>
-        <p className="insurance-auth-subtitle">{mode === "signin" ? "Ingresa tus credenciales para acceder a tu espacio de trabajo." : "Registra tu cuenta para comenzar a utilizar PRI Insurance."}</p>
+        <h2>{resetRequestMode ? "Recupera tu acceso" : mode === "signin" ? "Bienvenido de nuevo" : "Crea tu cuenta"}</h2>
+        <p className="insurance-auth-subtitle">{resetRequestMode ? "Te enviaremos un enlace seguro para crear una nueva contraseña." : mode === "signin" ? "Ingresa tus credenciales para acceder a tu espacio de trabajo." : "Registra tu cuenta para comenzar a utilizar PRI Insurance."}</p>
         {resetRequestMode ? <form className="insurance-auth-form" onSubmit={requestPasswordReset}>
           <label>Correo electrónico<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" placeholder="nombre@empresa.com" required/></label>
           <SecurityVerification key={captchaResetKey} siteKey={turnstileSiteKey} onToken={setCaptchaToken} resetKey={captchaResetKey}/>
