@@ -10,6 +10,7 @@ const STATUS = [
 const FREQUENCIES = [["single","Único"],["monthly","Mensual"],["quarterly","Trimestral"],["semiannual","Semestral"],["annual","Anual"]];
 const LINES = [["auto","Automóvil"],["life","Vida"],["health","Salud"],["property","Patrimoniales"],["liability","Responsabilidad civil"],["travel","Viaje"],["marine","Marítimo"],["agriculture","Agropecuario"],["other","Otros"]];
 const money = (value, currency="USD") => new Intl.NumberFormat("es-PA",{style:"currency",currency,maximumFractionDigits:2}).format(Number(value||0));
+const localDateInput = () => { const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"); };
 const dateLabel = value => value ? new Date(value+"T12:00:00").toLocaleDateString("es-PA",{day:"2-digit",month:"short",year:"numeric"}) : "—";
 const nameOf = p => p.party_type === "company" ? p.legal_name : [p.first_name,p.last_name].filter(Boolean).join(" ");
 
@@ -25,7 +26,7 @@ export default function PoliciesPage({ organizationId, userId }) {
   const [statusFilter,setStatusFilter] = useState("all");
   const [modal,setModal] = useState("");
   const [editing,setEditing] = useState(null);
-  const [form,setForm] = useState({policy_number:"",product_id:"",policyholder_id:"",status:"draft",start_date:"",end_date:"",issue_date:new Date().toISOString().slice(0,10),currency_code:"USD",premium_amount:"0",insured_value:"0",payment_frequency:"annual",notes:""});
+  const [form,setForm] = useState({policy_number:"",product_id:"",policyholder_id:"",status:"draft",start_date:"",end_date:"",issue_date:localDateInput(),currency_code:"USD",premium_amount:"0",insured_value:"0",payment_frequency:"annual",notes:""});
   const [productForm,setProductForm] = useState({code:"",name:"",line_of_business:"auto",description:""});
   const [holderForm,setHolderForm] = useState({party_type:"person",first_name:"",last_name:"",legal_name:"",identification_type:"cedula",identification_number:"",email:"",phone:""});
 
