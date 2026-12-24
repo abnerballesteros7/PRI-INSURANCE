@@ -101,3 +101,10 @@
  .insurance-auth-page.insurance-login-layout{height:auto;min-height:100svh;max-height:none;overflow:visible;padding:25px 17px 30px;gap:30px}
  .insurance-login-showcase{padding:0;border:0}.insurance-login-preview{display:none}
 }
+
+
+/* Turnstile: asegurar un área visible para el widget estándar */
+.insurance-verification .insurance-turnstile-frame{display:flex;align-items:center;justify-content:flex-start;width:100%;min-width:304px;min-height:66px;overflow:visible}
+.insurance-verification .insurance-turnstile-frame iframe{display:block!important;visibility:visible!important;max-width:100%}
+.insurance-verification .insurance-turnstile-error{display:block;color:#f0a6a6;font-size:10px;line-height:1.5}
+@media(max-width:760px){.insurance-verification .insurance-turnstile-frame{min-width:0;justify-content:flex-start}}
