@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "./lib/supabase.js";
-import { BriefcaseBusiness, Plus, Search, RefreshCw, X, CheckCircle2, AlertCircle, Clock3, FileText, UserRound, ChevronRight } from "lucide-react";
+import { BriefcaseBusiness, Plus, Search, RefreshCw, X, CheckCircle2, AlertCircle, Clock3, FileText, ChevronRight } from "lucide-react";
 
 const STATES = [
   ["received","Recibida"],["under_review","En revisión"],["quoted","Cotizada"],
@@ -22,7 +22,7 @@ export default function ApplicationsPage({organizationId,userId,role}) {
   if(!organizationId)return;setLoading(true);setError("");
   const [a,p,h]=await Promise.all([
    supabase.from("insurance_applications").select("id,organization_id,request_number,product_id,policyholder_id,applicant_name,applicant_identification,applicant_email,applicant_phone,requested_start_date,requested_coverage,insured_value,estimated_premium,currency_code,status,notes,decision_notes,created_at,reviewed_at").eq("organization_id",organizationId).order("created_at",{ascending:false}),
-   supabase.from("insurance_products").select("id,code,name,line_of_business").eq("organization_id",organizationId).eq("status","active").order("name"),
+   supabase.from("insurance_products").select("id,code,name,line_of_business,status").eq("organization_id",organizationId).order("name"),
    supabase.from("policyholders").select("id,party_type,first_name,last_name,legal_name,identification_number,email,phone").eq("organization_id",organizationId).order("created_at",{ascending:false})
   ]);
   if(a.error)setError(a.error.message);else setRows(a.data||[]);
