@@ -56,11 +56,12 @@ export default function PoliciesPage({ organizationId, userId }) {
   function openEdit(p){setEditing(p);setForm({policy_number:p.policy_number,product_id:p.product_id,policyholder_id:p.policyholder_id,status:p.status,start_date:p.start_date||"",end_date:p.end_date||"",issue_date:p.issue_date||"",currency_code:p.currency_code||"USD",premium_amount:String(p.premium_amount||0),insured_value:String(p.insured_value||0),payment_frequency:p.payment_frequency||"annual",notes:p.notes||""});setModal("policy");setError("");}
   async function savePolicy(e){
     e.preventDefault();setBusy(true);setError("");setNotice("");
-    const payload={...form,organization_id:organizationId,premium_amount:Number(form.premium_amount||0),insured_value:Number(form.insured_value||0),created_by:userId};
+    const payload={...form,organization_id:organizationId,premium_amount:Number(form.premium_amount||0),insured_value:Number(form.insured_value||0)};
     if(!payload.start_date)payload.start_date=null;if(!payload.end_date)payload.end_date=null;if(!payload.issue_date)payload.issue_date=null;if(!payload.payment_frequency)payload.payment_frequency=null;
+    if(payload.start_date&&payload.end_date&&payload.end_date<payload.start_date){setError("La fecha de fin de vigencia no puede ser anterior al inicio.");setBusy(false);return;}
     const result=editing
       ? await supabase.from("policies").update(payload).eq("id",editing.id).eq("organization_id",organizationId)
-      : await supabase.from("policies").insert(payload);
+      : await supabase.from("policies").insert({...payload,created_by:userId});
     if(result.error){setError(result.error.message);setBusy(false);return;}
     setBusy(false);setModal("");setNotice(editing?"Póliza actualizada correctamente.":"Póliza registrada correctamente.");await load();
   }
