@@ -192,7 +192,7 @@ export default function AuthGate() {
       <button className="insurance-auth-submit" disabled={busy || organizationName.trim().length < 2}>Continuar</button>
     </form> : <div className="insurance-organization-review">
       <div className="insurance-verification-mark">✓</div><p className="insurance-kicker">VERIFICACIÓN DE ORGANIZACIÓN</p><h2>Confirma los datos</h2><p>Revisa el nombre antes de crear el espacio privado de tu aseguradora.</p><div className="insurance-review-field"><small>NOMBRE DE LA ASEGURADORA</small><b>{organizationName.trim()}</b></div><div className="insurance-review-actions"><button type="button" className="insurance-auth-switch" onClick={()=>setOrganizationStep("form")}>Volver a editar</button><button type="button" className="insurance-auth-submit" disabled={busy} onClick={createOrganization}>{busy ? "Creando espacio…" : "Confirmar y crear organización"}</button></div>
-    </div>
+    </div>}
     {message && <p className="insurance-auth-message" role="status">{message}</p>}
     <button className="insurance-auth-switch" onClick={signOut}>Cerrar sesión</button>
   </div></div>;
