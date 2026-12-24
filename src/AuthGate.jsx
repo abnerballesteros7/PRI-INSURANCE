@@ -31,7 +31,8 @@ function SecurityVerification({ siteKey, onToken, resetKey }) {
         });
         setWidgetError("");
       } catch (error) {
-        setWidgetError("No se pudo inicializar la verificación de seguridad. Comprueba la configuración de Turnstile para este dominio.");
+        const detail = error instanceof Error ? error.message : String(error || "Error desconocido");
+        setWidgetError("Turnstile no pudo inicializarse: " + detail);
       }
     };
     if (window.turnstile) {
