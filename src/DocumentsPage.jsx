@@ -34,7 +34,7 @@ export default function DocumentsPage({ organizationId, userId, role }) {
   const canDelete = ["owner", "manager"].includes(role);
 
   async function load() {
-    if (!organizationId) return;
+    if (!organizationId) { setLoading(false); return; }
     setLoading(true); setError("");
     const { data, error: e } = await supabase.from("documents")
       .select("id,organization_id,storage_bucket,storage_path,file_name,mime_type,file_size_bytes,document_type,uploaded_by,created_at")
