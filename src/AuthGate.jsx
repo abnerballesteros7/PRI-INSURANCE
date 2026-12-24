@@ -154,6 +154,6 @@ export default function AuthGate() {
 
   return <div className="insurance-session-shell">
     <div className="insurance-session-bar"><span><b>{organization?.name || "PRI Insurance"}</b><i>{organization?.role || "member"}</i></span><span>{session.user.email}<button onClick={signOut}>Salir</button></span></div>
-    <App />
+    <App organization={organization} session={session} />
   </div>;
 }
