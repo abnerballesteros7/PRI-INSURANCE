@@ -17,7 +17,7 @@ import AuditPage from "./AuditPage.jsx";
 import RenewalsPage from "./RenewalsPage.jsx";
 import {
   Activity, AlertTriangle, ArrowDownRight, ArrowUpRight, Bell, BriefcaseBusiness, History,
-  Building2, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, CircleHelp,
+  Building2, CalendarClock, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, CircleHelp,
   ClipboardList, Clock3, FileBarChart2, FileText, LayoutDashboard, LifeBuoy,
   Menu, MoreHorizontal, Package, Search, Shield, ShieldCheck, Sparkles, Users, Wallet,
   X, Zap, LogOut
