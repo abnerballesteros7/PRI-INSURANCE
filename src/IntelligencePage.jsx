@@ -60,7 +60,7 @@ export default function IntelligencePage({organizationId,onNavigate}){
  },[priorityClaims,highRisks,overdueRisks,upcoming,holderMap]);
  const totalInsuredAssets=assets.filter(x=>x.status==="active"&&(x.currency_code||"USD").trim()===currency).reduce((s,x)=>s+Number(x.insured_value||0),0);
  return <section className="policies-page intelligence-page">
-  <div className="policies-heading"><div><span className="policies-eyebrow"><Activity size={14}/> INTELIGENCIA ASEGURADORA</span><h2>Centro de inteligencia</h2><p>Análisis de cartera, exposición, siniestros y riesgos a partir de los datos de tu organización.</p></div><button className="policies-refresh" onClick={load} disabled={loading}><RefreshCw size={16}/> Actualizar</button></div>
+  <div className="policies-heading"><div><span className="policies-eyebrow"><Activity size={14}/> INTELIGENCIA ASEGURADORA</span><h2>Centro de inteligencia</h2><p>Análisis de cartera, exposición, siniestros y riesgos a partir de los datos de tu organización.</p></div><button type="button" className="policies-refresh" onClick={() => void load()} disabled={loading}><RefreshCw size={16}/> Actualizar</button></div>
   <div className="intelligence-meta"><span><i/> Análisis en tiempo real</span><span>{updated?"Actualizado "+updated.toLocaleTimeString("es-PA",{hour:"2-digit",minute:"2-digit"}):" "}</span></div>
   {error&&<div className="policies-error">{error}</div>}
   {loading?<div className="policies-empty">Analizando la información de tu organización…</div>:<>
