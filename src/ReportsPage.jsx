@@ -80,13 +80,13 @@ export default function ReportsPage({ organizationId }) {
       <div><span><FileBarChart2 size={17}/></span><small>Origen</small><strong>Datos reales</strong></div>
     </div>
     <div className="policies-toolbar">
-      <div className="policies-filters">{REPORTS.map(([key,label,Icon]) => <button key={key} className={type === key ? "filter-active" : ""} onClick={() => setType(key)}><Icon size={14}/>{label}</button>)}</div>
+      <select value={type} onChange={e => setType(e.target.value)}>{REPORTS.map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select>
       <select value={period} onChange={e => setPeriod(e.target.value)}><option value="all">Todo el historial</option><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="365">Último año</option></select>
-      <button className="policies-icon-button" onClick={load} disabled={loading}><RefreshCw size={16}/></button>
+      <button className="policies-refresh" onClick={load} disabled={loading}><RefreshCw size={16}/></button>
     </div>
     {error && <div className="policies-error">{error}</div>}
     {loading ? <div className="policies-empty">Cargando información de la organización…</div> : !filtered.length ? <div className="policies-empty">No hay registros para este reporte y período.</div> :
-      <div className="policies-table-wrap"><table className="policies-table"><thead><tr>{headers.map(h => <th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map((row,i) => <tr key={filtered[i].id}>{row.cells.map((cell,j) => <td key={j}>{cell}</td>)}</tr>)}</tbody></table></div>}
+      <div className="policies-table-panel"><div className="policies-table-scroll"><table className="policies-table"><thead><tr>{headers.map(h => <th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map((row,i) => <tr key={filtered[i].id}>{row.cells.map((cell,j) => <td key={j}>{cell}</td>)}</tr>)}</tbody></table></div></div>}
     <p className="policies-footnote">Los reportes respetan el acceso de tu organización. Los importes se totalizan únicamente en la moneda configurada para el reporte; no se convierten monedas.</p>
   </section>;
 }
