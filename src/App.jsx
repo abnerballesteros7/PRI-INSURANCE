@@ -65,7 +65,7 @@ export default function App({ organization, session }) {
         <div><strong>PRI<span> INSURANCE</span></strong><small>INTELLIGENCE PLATFORM</small></div>
         <button className="mobile-close" onClick={() => setSidebarOpen(false)}><X size={18}/></button>
       </div>
-      <div className="workspace"><div className="workspace-icon"><Building2 size={17}/></div><div><b>PRI Insurance</b><small>Espacio de trabajo</small></div><ChevronDown size={15}/></div>
+      <div className="workspace"><div className="workspace-icon"><Building2 size={17}/></div><div><b>{organization?.name || "PRI Insurance"}</b><small>Espacio de trabajo</small></div><ChevronDown size={15}/></div>
       <nav className="nav">
         {nav.map(group => <div className="nav-group" key={group.label}>
           <div className="nav-label">{group.label}</div>
@@ -76,7 +76,7 @@ export default function App({ organization, session }) {
       </nav>
       <div className="sidebar-bottom">
         <button className="nav-item"><CircleHelp size={17}/><span>Centro de ayuda</span></button>
-        <div className="user-card"><div className="avatar">AD</div><div><b>Administrador</b><small>Propietario</small></div><MoreHorizontal size={18}/></div>
+        <div className="user-card"><div className="avatar">AD</div><div><b>Administrador</b><small>{organization?.role === "owner" ? "Propietario" : organization?.role || "Miembro"}</small></div><MoreHorizontal size={18}/></div>
       </div>
     </aside>
     {sidebarOpen && <button className="scrim" onClick={() => setSidebarOpen(false)} aria-label="Cerrar menú"/>}
