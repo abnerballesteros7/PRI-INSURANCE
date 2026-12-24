@@ -1,5 +1,6 @@
 import { useState } from "react";
 import PoliciesPage from "./PoliciesPage.jsx";
+import ClaimsPage from "./ClaimsPage.jsx";
 import {
   Activity, AlertTriangle, ArrowDownRight, ArrowUpRight, Bell, BriefcaseBusiness,
   Building2, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, CircleHelp,
@@ -96,7 +97,7 @@ export default function App({ organization, session }) {
           <div><div className="eyebrow"><span className="live-dot"/> CENTRO DE CONTROL</div><h1>{dashboard ? "Panel principal" : active}</h1><p>{dashboard ? "Visión general del rendimiento y las operaciones de tu aseguradora." : active === "Pólizas" ? "Gestión operativa de pólizas, productos y asegurados de tu organización." : `Vista de ${active.toLowerCase()} · módulo en preparación.`}</p></div>
           <div className="welcome-actions"><button className="date-button"><CalendarDays size={16}/> 23 dic, 2026 <ChevronDown size={14}/></button><button className="primary-button" onClick={()=>setActive("Reportes")}><FileBarChart2 size={16}/> Generar reporte</button></div>
         </div>
-        {active === "Pólizas" ? <PoliciesPage organizationId={organization?.id} userId={session?.user?.id} /> : !dashboard ? <section className="module-placeholder">
+        {active === "Pólizas" ? <PoliciesPage organizationId={organization?.id} userId={session?.user?.id} /> : active === "Siniestros" ? <ClaimsPage organizationId={organization?.id} userId={session?.user?.id} /> : !dashboard ? <section className="module-placeholder">
           <div className="placeholder-icon"><LifeBuoy size={25}/></div><h2>{active}</h2><p>La sección está creada dentro de PRI Insurance. La funcionalidad operativa y las conexiones con datos reales se incorporarán de forma independiente.</p><span className="demo-tag">MÓDULO EN PREPARACIÓN</span>
         </section> : <>
           <div className="demo-banner"><div className="demo-banner-icon"><Zap size={16}/></div><span><b>Entorno de demostración</b> · Las cifras y registros mostrados son ilustrativos, no corresponden a operaciones reales.</span><button onClick={()=>setActive("Inteligencia")}>Explorar inteligencia <ChevronRight size={14}/></button></div>
