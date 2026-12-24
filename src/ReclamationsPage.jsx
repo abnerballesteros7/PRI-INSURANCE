@@ -14,7 +14,7 @@ export default function ReclamationsPage({organizationId,userId,role}){
  const [detail,setDetail]=useState(false);
  const canManage=["owner","manager","employee"].includes(role);
  const load=useCallback(async()=>{
-  if(!organizationId)return;setLoading(true);setError("");
+  if(!organizationId){setLoading(false);return;}setLoading(true);setError("");
   const r=await supabase.from("claims").select("id,organization_id,policy_id,policyholder_id,claim_number,incident_date,claim_type,description,status,priority,claimed_amount,reserved_amount,approved_amount,currency_code,created_at,updated_at,policies(policy_number),policyholders(party_type,first_name,last_name,legal_name,identification_number)").eq("organization_id",organizationId).order("created_at",{ascending:false});
   if(r.error)setError(r.error.message);else setRows(r.data||[]);setLoading(false);
  },[organizationId]);
@@ -43,7 +43,7 @@ export default function ReclamationsPage({organizationId,userId,role}){
  const approved=rows.reduce((n,r)=>n+Number(r.approved_amount||0),0);
  const reserves=rows.reduce((n,r)=>n+Number(r.reserved_amount||0),0);
  return <section className="claims-page">
-  <div className="policies-heading"><div><span className="policies-eyebrow"><ClipboardList size={14}/> GESTIÓN DE RECLAMACIONES</span><h2>Evaluación de reclamaciones</h2><p>Revisa solicitudes derivadas de siniestros, controla reservas y registra decisiones.</p></div><button type="button" className="policies-refresh" onClick={() => void load()} disabled={loading} title="Actualizar"><RefreshCw size={16}/> Actualizar</button></div>
+  <div className="policies-heading"><div><span className="policies-eyebrow"><ClipboardList size={14}/> GESTIÓN DE RECLAMACIONES</span><h2>Evaluación de reclamaciones</h2><p>Revisa solicitudes derivadas de siniestros, controla reservas y registra decisiones.</p></div><button type="button" className="policies-refresh" onClick={() = aria-label="Actualizar datos" title="Actualizar datos"><RefreshCw size={15} className={loading ? "spin" : ""}/><span>Actualizar</span></button></div>
   <div className="policies-stats">
    <div><span><FileText size={17}/></span><small>Expedientes registrados</small><strong>{rows.length}</strong></div>
    <div><span><Clock3 size={17}/></span><small>En gestión</small><strong>{pending.length}</strong></div>
