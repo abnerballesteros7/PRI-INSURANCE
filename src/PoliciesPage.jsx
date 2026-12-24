@@ -31,7 +31,7 @@ export default function PoliciesPage({ organizationId, userId }) {
   const [holderForm,setHolderForm] = useState({party_type:"person",first_name:"",last_name:"",legal_name:"",identification_type:"cedula",identification_number:"",email:"",phone:""});
 
   const load = useCallback(async () => {
-    if (!organizationId) return;
+    if (!organizationId) { setLoading(false); return; }
     setLoading(true); setError("");
     const [p,pr,h] = await Promise.all([
       supabase.from("policies").select("id,organization_id,product_id,policyholder_id,policy_number,status,start_date,end_date,issue_date,currency_code,premium_amount,insured_value,payment_frequency,notes,created_at,insurance_products(name,code,line_of_business),policyholders(party_type,first_name,last_name,legal_name,identification_number)").eq("organization_id",organizationId).order("created_at",{ascending:false}),
