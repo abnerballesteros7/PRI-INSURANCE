@@ -48,7 +48,10 @@ export default function AuthGate() {
   const [organization, setOrganization] = useState(null);
   const [needsOrganization, setNeedsOrganization] = useState(false);
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);\n  const [captchaToken, setCaptchaToken] = useState("");\n  const [captchaResetKey, setCaptchaResetKey] = useState(0);\n  const [organizationStep, setOrganizationStep] = useState("form");
+  const [busy, setBusy] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const [organizationStep, setOrganizationStep] = useState("form");
 
   useEffect(() => {
     if (!supabaseConfigured) { setLoading(false); return; }
@@ -99,6 +102,7 @@ export default function AuthGate() {
 
   async function submitAuth(event) {
     event.preventDefault();
+    if (turnstileSiteKey && !captchaToken) { setMessage("Completa la verificación de seguridad antes de continuar."); return; }
     setBusy(true); setMessage("");
     try {
       if (mode === "signup") {
@@ -107,7 +111,8 @@ export default function AuthGate() {
           password,
           options: {
             data: { full_name: fullName.trim() },
-            emailRedirectTo: "https://insurance.panamaretail.us.ci",\n            ...(captchaToken ? { captchaToken } : {})
+            emailRedirectTo: "https://insurance.panamaretail.us.ci",
+            ...(captchaToken ? { captchaToken } : {})
           }
         });
         if (error) throw error;
@@ -123,8 +128,10 @@ export default function AuthGate() {
       }
     } catch (error) {
       setMessage(error.message || "No se pudo completar la autenticación.");
-    } finally { setBusy(false); }
+    } finally { setBusy(false); setCaptchaToken(""); setCaptchaResetKey(v => v + 1); }
   }
+
+  function reviewOrganization(event) { event.preventDefault(); setMessage(""); setOrganizationStep("verify"); }
 
   async function createOrganization(event) {
     event.preventDefault();
@@ -146,6 +153,7 @@ export default function AuthGate() {
       if (membershipError) throw membershipError;
       setOrganization({ ...org, role: "owner" });
       setNeedsOrganization(false);
+      setOrganizationStep("form");
     } catch (error) {
       setMessage(error.message || "No se pudo crear la aseguradora. Puedes volver a intentarlo.");
     } finally { setBusy(false); }
@@ -169,7 +177,8 @@ export default function AuthGate() {
       {mode === "signup" && <label>Nombre completo<input value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name" required/></label>}
       <label>Correo electrónico<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" required/></label>
       <label>Contraseña<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={8} required/></label>
-      <SecurityVerification key={captchaResetKey} siteKey={turnstileSiteKey} onToken={setCaptchaToken} resetKey={captchaResetKey}/>\n      <button className="insurance-auth-submit" disabled={busy || (Boolean(turnstileSiteKey) && !captchaToken)}>{busy ? "Procesando…" : mode === "signin" ? "Acceso a la plataforma" : "Crear cuenta"}</button>
+      <SecurityVerification key={captchaResetKey} siteKey={turnstileSiteKey} onToken={setCaptchaToken} resetKey={captchaResetKey}/>
+      <button className="insurance-auth-submit" disabled={busy || (Boolean(turnstileSiteKey) && !captchaToken)}>{busy ? "Procesando…" : mode === "signin" ? "Acceso a la plataforma" : "Crear cuenta"}</button>
     </form>
     {message && <p className="insurance-auth-message" role="status">{message}</p>}
     <button className="insurance-auth-switch" onClick={()=>{setMode(mode === "signin" ? "signup" : "signin");setMessage("");}}>{mode === "signin" ? "¿Primera vez? Crear una cuenta" : "Ya tengo una cuenta · Iniciar sesión"}</button>
