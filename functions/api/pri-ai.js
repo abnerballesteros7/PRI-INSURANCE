@@ -152,7 +152,9 @@ export async function onRequestPost({ request, env }) {
     summary.sla={openClaims:rowsFor("claims").filter(x=>!["settled","closed","rejected"].includes(x.status)).length,claimsOver7Days:rowsFor("claims").filter(x=>!["settled","closed","rejected"].includes(x.status)&&x.created_at&&Date.now()-new Date(x.created_at).getTime()>7*86400000).length,pendingApplications:rowsFor("insurance_applications").filter(x=>["received","under_review"].includes(x.status)).length};
     summary.availability=Object.fromEntries(definitions.map(([table],i)=>[table,loaded[i].available]));
     summary.notes.push("Se consultan dominios de pólizas, siniestros, reclamaciones, productos, asegurados, solicitudes, documentos, renovaciones, cobros, riesgos, activos, sucursales, SLA, reportes y auditoría.");
-    const coreContext = body.coreContext && typeof body.coreContext === "object" ? body.coreContext : {};\n    const moduleContext = String(coreContext.active?.moduleId || "pri_ai").slice(0,64);\n    const visitedModules = Array.isArray(coreContext.visitedModuleIds) ? coreContext.visitedModuleIds.filter(x => typeof x === "string").slice(0,17) : [];
+    const coreContext = body.coreContext && typeof body.coreContext === "object" ? body.coreContext : {};
+    const moduleContext = String(coreContext.active?.moduleId || "pri_ai").slice(0,64);
+    const visitedModules = Array.isArray(coreContext.visitedModuleIds) ? coreContext.visitedModuleIds.filter(x => typeof x === "string").slice(0,17) : [];
     const history = Array.isArray(body.history) ? body.history.slice(-8).map(item => ({
       role: item?.role === "assistant" ? "assistant" : "user",
       content: String(item?.content || "").slice(0, 2400)
@@ -171,7 +173,7 @@ export async function onRequestPost({ request, env }) {
     ].join(" ");
 
     const messages = [
-      { role: "system", content: system + "\nResumen agregado y autorizado de la organización:\n" + JSON.stringify(summary) },
+      { role: "system", content: system + "\nContexto PRI Core: módulo activo " + moduleContext + "; módulos visitados en esta sesión: " + visitedModules.join(", ") + ".\nResumen agregado y autorizado de todos los módulos de la organización:\n" + JSON.stringify(summary) },
       ...history,
       { role: "user", content: question }
     ];
