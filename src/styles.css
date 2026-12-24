@@ -61,3 +61,27 @@
 .user-menu-heading small{display:block;margin-top:5px;color:#8497ad;font-size:10px;font-weight:500}
 .user-menu-signout{width:100%;height:39px;display:flex;align-items:center;gap:9px;padding:0 10px;border:0;border-top:1px solid #293b51;background:transparent;color:#f0a29c;text-align:left;font-size:12px;font-weight:700;cursor:pointer}
 .user-menu-signout:hover{background:#35282d;border-radius:6px}
+
+
+/* Consistent teal scrollbars and reliable scrolling across every Insurance section */
+html{scrollbar-width:thin;scrollbar-color:#3d9e93 #101e30;scroll-behavior:smooth}
+body{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#3d9e93 #101e30}
+*{scrollbar-width:thin;scrollbar-color:#3d9e93 #101e30}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:#101e30;border-radius:10px}
+*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#55c5b4,#327f79);border:2px solid #101e30;border-radius:10px}
+*::-webkit-scrollbar-thumb:hover{background:#70d8c8}
+.main{height:100vh;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain}
+.sidebar{height:100vh;overflow:hidden}
+.nav{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.content{min-height:calc(100vh - 68px);overflow:visible}
+.policies-table-scroll,.table-wrap,.policies-table-scroll,.documents-table-wrap{max-width:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3d9e93 #101e30}
+.policies-refresh{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:38px;min-height:36px;cursor:pointer;pointer-events:auto;touch-action:manipulation;transition:background .18s,border-color .18s,color .18s,transform .18s}
+.policies-refresh:hover:not(:disabled){background:#1b3b43;border-color:#55c5b4;color:#83e0d2}
+.policies-refresh:active:not(:disabled){transform:translateY(1px)}
+.policies-refresh:disabled{opacity:.58;cursor:wait}
+.policies-refresh .spin{animation:insurance-refresh-spin .9s linear infinite}
+@keyframes insurance-refresh-spin{to{transform:rotate(360deg)}}
+.date-button{white-space:nowrap;cursor:default;text-transform:capitalize}
+.welcome-row h1 span{color:#75d6c7}
+@media(max-width:760px){.main{height:100dvh;overflow-y:auto}.content{padding-bottom:30px}.welcome-row{align-items:flex-start;flex-direction:column;gap:13px}.welcome-actions{width:100%;flex-wrap:wrap}.date-button{max-width:100%;overflow:hidden;text-overflow:ellipsis}}
