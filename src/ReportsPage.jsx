@@ -82,7 +82,7 @@ export default function ReportsPage({ organizationId }) {
     <div className="policies-toolbar">
       <select value={type} onChange={e => setType(e.target.value)}>{REPORTS.map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select>
       <select value={period} onChange={e => setPeriod(e.target.value)}><option value="all">Todo el historial</option><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="365">Último año</option></select>
-      <button type="button" className="policies-refresh" onClick={() => void load()} disabled={loading}><RefreshCw size={16}/></button>
+      <button type="button" className="policies-refresh" onClick={() => void load()} disabled={loading}><RefreshCw size={15} className={loading ? "spin" : ""}/><span>Actualizar</span></button>
     </div>
     {error && <div className="policies-error">{error}</div>}
     {loading ? <div className="policies-empty">Cargando información de la organización…</div> : !filtered.length ? <div className="policies-empty">No hay registros para este reporte y período.</div> :
